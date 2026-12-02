@@ -272,6 +272,56 @@
       "summary": "App launcher and shortcuts",
       "mac": "raycast",
       "macBundle": "Raycast.app"
+    },
+    {
+      "id": "1password",
+      "name": "1Password",
+      "mark": "1P",
+      "color": "blue",
+      "category": "Utilities",
+      "summary": "Password manager",
+      "windows": "AgileBits.1Password",
+      "mac": "1password"
+    },
+    {
+      "id": "gimp",
+      "name": "GIMP",
+      "mark": "Gi",
+      "color": "ink",
+      "category": "Media",
+      "summary": "Image editor",
+      "windows": "GIMP.GIMP",
+      "mac": "gimp"
+    },
+    {
+      "id": "handbrake",
+      "name": "HandBrake",
+      "mark": "Hb",
+      "color": "orange",
+      "category": "Media",
+      "summary": "Video transcoder",
+      "windows": "HandBrake.HandBrake",
+      "mac": "handbrake-app"
+    },
+    {
+      "id": "inkscape",
+      "name": "Inkscape",
+      "mark": "In",
+      "color": "purple",
+      "category": "Media",
+      "summary": "Vector graphics editor",
+      "windows": "Inkscape.Inkscape",
+      "mac": "inkscape"
+    },
+    {
+      "id": "zoom",
+      "name": "Zoom Workplace",
+      "mark": "Zm",
+      "color": "blue",
+      "category": "Communication",
+      "summary": "Video meetings and team chat",
+      "windows": "Zoom.Zoom",
+      "mac": "zoom"
     }
   ]
 }
