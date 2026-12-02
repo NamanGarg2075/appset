@@ -1,0 +1,51 @@
+name: Attach Windows release assets
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Run ID containing a verified Windows build for the release tag
+        required: true
+        type: string
+      release_tag:
+        description: Existing draft release tag
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify build source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILD_RUN: ${{ inputs.build_run }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ && "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          job_commit="$(gh run view "$BUILD_RUN" --json headSha --jq .headSha)"
+          tag_commit="$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq .sha)"
+          [[ "$job_commit" = "$tag_commit" ]]
+      - uses: actions/download-artifact@v4
+        with:
+          name: AppSet-windows-latest
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          path: release
+      - name: Attach Windows archives
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true ]]; then
+            version="${RELEASE_TAG#v}"
+            gh release upload "$RELEASE_TAG" --clobber "AppSet-$version-win-x64.zip" "AppSet-$version-win-arm64.zip"
+          fi
