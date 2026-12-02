@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "apps": [
+    {
+      "id": "firefox",
+      "name": "Firefox",
+      "mark": "Fx",
+      "color": "orange",
+      "category": "Browsers",
+      "summary": "Web browser",
+      "windows": "Mozilla.Firefox",
+      "mac": "firefox",
+      "macBundle": "Firefox.app"
+    },
+    {
+      "id": "chrome",
+      "name": "Google Chrome",
+      "mark": "Ch",
+      "color": "blue",
+      "category": "Browsers",
+      "summary": "Web browser",
+      "windows": "Google.Chrome",
+      "mac": "google-chrome",
+      "macBundle": "Google Chrome.app"
+    },
+    {
+      "id": "brave",
+      "name": "Brave",
+      "mark": "Br",
+      "color": "orange",
+      "category": "Browsers",
+      "summary": "Privacy-focused browser",
+      "windows": "Brave.Brave",
+      "mac": "brave-browser",
+      "macBundle": "Brave Browser.app"
+    },
+    {
+      "id": "vivaldi",
+      "name": "Vivaldi",
+      "mark": "Vi",
+      "color": "red",
+      "category": "Browsers",
+      "summary": "Customizable browser",
+      "windows": "Vivaldi.Vivaldi",
+      "mac": "vivaldi",
+      "macBundle": "Vivaldi.app"
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "mark": "Sl",
+      "color": "purple",
+      "category": "Communication",
+      "summary": "Team messaging",
+      "windows": "SlackTechnologies.Slack",
+      "mac": "slack",
+      "macBundle": "Slack.app"
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "mark": "Di",
+      "color": "purple",
+      "category": "Communication",
+      "summary": "Voice and text chat",
+      "windows": "Discord.Discord",
+      "mac": "discord",
+      "macBundle": "Discord.app"
+    },
+    {
+      "id": "signal",
+      "name": "Signal",
+      "mark": "Si",
+      "color": "blue",
+      "category": "Communication",
+      "summary": "Private messaging",
+      "windows": "OpenWhisperSystems.Signal",
+      "mac": "signal",
+      "macBundle": "Signal.app"
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram",
+      "mark": "Te",
+      "color": "blue",
+      "category": "Communication",
+      "summary": "Messaging client",
+      "windows": "Telegram.TelegramDesktop",
+      "mac": "telegram-desktop",
+      "macBundle": "Telegram Desktop.app",
+      "macBundleAliases": {
+        "Telegram.app": "ru.keepcoder.Telegram"
+      }
+    },
+    {
+      "id": "vscode",
+      "name": "Visual Studio Code",
+      "mark": "Co",
+      "color": "blue",
+      "category": "Development",
+      "summary": "Code editor",
+      "windows": "Microsoft.VisualStudioCode",
+      "mac": "visual-studio-code",
+      "macBundle": "Visual Studio Code.app"
+    },
+    {
+      "id": "github",
+      "name": "GitHub Desktop",
+      "mark": "Gh",
+      "color": "ink",
+      "category": "Development",
+      "summary": "Visual Git client",
+      "windows": "GitHub.GitHubDesktop",
+      "mac": "github",
+      "macBundle": "GitHub Desktop.app"
+    },
+    {
+      "id": "sublime",
+      "name": "Sublime Text",
+      "mark": "Su",
+      "color": "orange",
+      "category": "Development",
+      "summary": "Text and code editor",
+      "windows": "SublimeHQ.SublimeText.4",
+      "mac": "sublime-text",
+      "macBundle": "Sublime Text.app"
+    },
+    {
+      "id": "zed",
+      "name": "Zed",
+      "mark": "Ze",
+      "color": "ink",
+      "category": "Development",
+      "summary": "Code editor",
+      "windows": "ZedIndustries.Zed",
+      "mac": "zed",
+      "macBundle": "Zed.app"
+    },
+    {
+      "id": "vlc",
+      "name": "VLC",
+      "mark": "VL",
+      "color": "orange",
+      "category": "Media",
+      "summary": "Video and audio player",
+      "windows": "VideoLAN.VLC",
+      "mac": "vlc",
+      "macBundle": "VLC.app"
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "mark": "Sp",
+      "color": "green",
+      "category": "Media",
+      "summary": "Music and podcasts",
+      "windows": "Spotify.Spotify",
+      "mac": "spotify",
+      "macBundle": "Spotify.app"
+    },
+    {
+      "id": "audacity",
+      "name": "Audacity",
+      "mark": "Au",
+      "color": "blue",
+      "category": "Media",
+      "summary": "Audio recording and editing",
+      "windows": "Audacity.Audacity",
+      "mac": "audacity",
+      "macBundle": "Audacity 4.app"
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "mark": "Bl",
+      "color": "orange",
+      "category": "Media",
+      "summary": "3D modeling and animation",
+      "windows": "BlenderFoundation.Blender",
+      "mac": "blender",
+      "macBundle": "Blender.app"
+    },
+    {
+      "id": "obs",
+      "name": "OBS Studio",
+      "mark": "OB",
+      "color": "ink",
+      "category": "Media",
+      "summary": "Recording and streaming",
+      "windows": "OBSProject.OBSStudio",
+      "mac": "obs",
+      "macBundle": "OBS.app"
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian",
+      "mark": "Ob",
+      "color": "purple",
+      "category": "Productivity",
+      "summary": "Linked notes and writing",
+      "windows": "Obsidian.Obsidian",
+      "mac": "obsidian",
+      "macBundle": "Obsidian.app"
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "mark": "No",
+      "color": "ink",
+      "category": "Productivity",
+      "summary": "Notes and workspaces",
+      "windows": "Notion.Notion",
+      "mac": "notion",
+      "macBundle": "Notion.app"
+    },
+    {
+      "id": "libreoffice",
+      "name": "LibreOffice",
+      "mark": "Lo",
+      "color": "green",
+      "category": "Productivity",
+      "summary": "Office and documents",
+      "windows": "TheDocumentFoundation.LibreOffice",
+      "mac": "libreoffice",
+      "macBundle": "LibreOffice.app"
+    },
+    {
+      "id": "bitwarden",
+      "name": "Bitwarden",
+      "mark": "Bw",
+      "color": "blue",
+      "category": "Utilities",
+      "summary": "Password manager",
+      "windows": "Bitwarden.Bitwarden",
+      "mac": "bitwarden",
+      "macBundle": "Bitwarden.app"
+    },
+    {
+      "id": "7zip",
+      "name": "7-Zip",
+      "mark": "7z",
+      "color": "ink",
+      "category": "Utilities",
+      "summary": "File compression",
+      "windows": "7zip.7zip"
+    },
+    {
+      "id": "powertoys",
+      "name": "PowerToys",
+      "mark": "Pt",
+      "color": "purple",
+      "category": "Utilities",
+      "summary": "Windows desktop tools",
+      "windows": "Microsoft.PowerToys"
+    },
+    {
+      "id": "keka",
+      "name": "Keka",
+      "mark": "Ke",
+      "color": "orange",
+      "category": "Utilities",
+      "summary": "File compression",
+      "mac": "keka",
+      "macBundle": "Keka.app"
+    },
+    {
+      "id": "raycast",
+      "name": "Raycast",
+      "mark": "Ra",
+      "color": "red",
+      "category": "Utilities",
+      "summary": "App launcher and shortcuts",
+      "mac": "raycast",
+      "macBundle": "Raycast.app"
+    }
+  ]
+}

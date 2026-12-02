@@ -1,0 +1,34 @@
+name: Test and package
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            target: mac
+            args: --arm64 --x64
+          - os: windows-latest
+            target: win
+            args: --x64 --arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist:${{ matrix.target }} -- ${{ matrix.args }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppSet-${{ matrix.os }}
+          path: |
+            dist/*.dmg
+            dist/*.zip
+          if-no-files-found: error

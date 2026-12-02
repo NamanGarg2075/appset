@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AppSet is a free, open-source desktop app for installing, updating, and uninstalling apps in batches on macOS and Windows.">
+<title>AppSet — Your apps, in one setup</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap masthead">
+  <a class="brand" href="./"><img src="assets/icon.png" width="32" height="32" alt="">AppSet</a>
+  <nav aria-label="Main navigation"><a href="#features">Features</a><a href="#platforms">Platforms</a><a href="#details">Details</a></nav>
+  <a class="pill dark" href="#download">Download</a>
+</header>
+<main>
+  <section class="wrap hero">
+    <h1>Set up your apps<br>in one go.</h1>
+    <p>Choose the apps you use, install them in a batch, and save the list for your next Mac or Windows PC.</p>
+    <div class="buttons"><a class="pill blue" href="#download">Download AppSet</a><a class="pill outline" href="#features">See how it works</a></div>
+    <p class="meta">Free and open source · macOS and Windows</p>
+    <figure><div class="stage"><img src="assets/appset.png" alt="AppSet library with selected apps, installed versions, and batch controls" width="1150" height="810"></div><figcaption>Search the catalog and see which apps are ready to install, update, or uninstall.</figcaption></figure>
+  </section>
+  <section class="wrap features" id="features">
+    <article class="feature">
+      <div><h2>Make a setup once.</h2><p>Pick your browsers, editors, and everyday tools. Save them as an <code>.appset</code> file and open the same list on another computer.</p></div>
+      <div class="example"><div class="sample-file"><img src="assets/icon.png" width="52" height="52" alt=""><div><strong>my-setup.appset</strong><small>Portable setup file</small></div></div><div class="sample-row"><span>Firefox</span><span>macOS · Windows</span></div><div class="sample-row"><span>Visual Studio Code</span><span>macOS · Windows</span></div><div class="sample-row"><span>VLC</span><span>macOS · Windows</span></div></div>
+    </article>
+    <article class="feature reverse">
+      <div><h2>Follow every batch.</h2><p>See downloads and installer output in Activity. When the batch finishes, AppSet shows what succeeded, what was skipped, and what you can retry.</p></div>
+      <div class="example status-example"><strong>Install Activity</strong><p>3 of 3 processed</p><progress value="3" max="3" aria-label="Example installation complete"></progress><div class="sample-row"><span>Firefox</span><span class="good">Installed</span></div><div class="sample-row"><span>VLC</span><span class="good">Already installed</span></div><div class="sample-row"><span>Notion</span><span class="good">Installed</span></div></div>
+    </article>
+  </section>
+  <section class="panel" id="platforms"><div class="wrap">
+    <h2>One setup file. Two platforms.</h2><p>AppSet uses the system’s package manager to download and manage compatible apps.</p>
+    <div class="platforms">
+      <article><h3>macOS</h3><p>Uses Homebrew Cask. Install Homebrew once if your Mac needs it, then open the disk image for your processor.</p><a href="https://brew.sh/">Homebrew setup</a></article>
+      <article><h3>Windows</h3><p>Uses WinGet through Microsoft App Installer. Extract the ZIP for your processor and run <code>AppSet.exe</code>.</p><a href="https://learn.microsoft.com/windows/package-manager/winget/#install-winget">WinGet setup</a></article>
+    </div>
+  </div></section>
+  <section class="wrap details" id="details"><h2>What AppSet handles.</h2><div class="grid">
+    <article><h3>Installed apps</h3><p>AppSet detects recognized apps so you can skip them during installation.</p></article>
+    <article><h3>Bulk updates</h3><p>See updates reported by Homebrew or WinGet and install the ones you select.</p></article>
+    <article><h3>Batch uninstall</h3><p>Review the selected apps once before AppSet removes them.</p></article>
+    <article><h3>Live catalog</h3><p>AppSet checks GitHub for new entries on launch and refresh. The bundled list works offline.</p></article>
+    <article><h3>Local setup files</h3><p>Your selections stay on your computer. AppSet requires no account.</p></article>
+    <article><h3>Open source</h3><p>Read the source, suggest an app, or report an issue on GitHub.</p></article>
+  </div></section>
+  <section class="download" id="download"><div class="wrap">
+    <h2>Download AppSet 1.0</h2><p>Choose the build for your computer.</p>
+    <div class="buttons">
+      <a class="pill light" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-arm64.dmg">Mac · Apple Silicon</a>
+      <a class="pill translucent" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-x64.dmg">Mac · Intel</a>
+      <a class="pill translucent" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-win-x64.zip">Windows · x64</a>
+      <a class="pill translucent" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-win-arm64.zip">Windows · ARM64</a>
+    </div>
+    <a class="release-link" href="https://github.com/NamanGarg2075/appset/releases/tag/v1.0.0">Release notes and checksums</a>
+  </div></section>
+</main>
+<footer class="wrap"><span>AppSet · MIT License</span><a href="https://github.com/NamanGarg2075/appset">View on GitHub</a></footer>
+</body>
+</html>

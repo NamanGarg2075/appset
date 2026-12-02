@@ -1,0 +1,142 @@
+:root {
+  color-scheme: light dark;
+  font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --fg: #212229;
+  --subtle: #5a5c68;
+  --muted: #686b78;
+  --line: #d9dbe3;
+  --sidebar: rgba(232, 235, 243, .81);
+  --panel: #f6f6f9;
+  --surface: #fff;
+  --stripe: #f8f8fb;
+  --hover: #eef3fc;
+  --selected: #cbdcfa;
+  --accent: #0863d6;
+  --good: #19743e;
+  --bad: #a82a38;
+  --warn: #94540b;
+  --button: #fff;
+  --field: #e9eaf0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #f0f0f4; --subtle: #b9bac5; --muted: #a4a6b3; --line: #44464f;
+    --sidebar: rgba(41, 44, 53, .88); --panel: #2a2c33; --surface: #23252b; --stripe: #27292f;
+    --hover: #303949; --selected: #2c4d7f; --accent: #79adff; --good: #72d49a; --bad: #ff8995;
+    --warn: #ffbe77; --button: #383b45; --field: #373944;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { color: var(--fg); margin: 0; height: 100vh; overflow: hidden; display: grid; grid-template-columns: 208px minmax(0, 1fr); }
+button, input { font: inherit; }
+button { -webkit-app-region: no-drag; min-height: 28px; border-radius: 7px; border: 1px solid var(--line); background: var(--button); color: var(--fg); padding: 3px 10px; font-weight: 550; white-space: nowrap; cursor: pointer; }
+button:hover:enabled { border-color: var(--accent); }
+button:active:enabled { background: var(--field); }
+button:disabled { cursor: default; opacity: .46; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, p { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sidebar { background: var(--sidebar); border-right: 1px solid var(--line); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; }
+.sidebar-header { height: 59px; display: flex; align-items: center; padding: 10px 15px; gap: 7px; -webkit-app-region: drag; font-size: 14px; }
+[data-platform="mac"] .sidebar-header { padding-left: 85px; }
+.brand { display: block; width: 25px; height: 25px; flex: none; }
+.sidebar-body { padding: 10px 9px; overflow: auto; }
+.sidebar h2 { margin: 3px 8px 6px; font-size: 11px; color: var(--muted); font-weight: 700; }
+.sidebar nav + h2 { margin-top: 22px; }
+.sidebar nav { display: grid; gap: 2px; }
+.nav-item { background: transparent; border: 0; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; text-align: left; gap: 8px; min-height: 31px; padding: 4px 8px; }
+.nav-item:hover { background: var(--hover); }
+.nav-item[aria-current="page"] { background: var(--selected); }
+.nav-label { overflow: hidden; text-overflow: ellipsis; }
+.nav-count { color: var(--subtle); font-variant-numeric: tabular-nums; font-size: 11px; }
+.nav-icon, .app-mark { display: grid; place-items: center; flex: none; color: #fff; font-weight: 750; }
+.nav-icon { width: 18px; height: 18px; border-radius: 5px; font-size: 12px; }
+.nav-icon.blue, .app-mark.blue { background: #245eab; }
+.nav-icon.green, .app-mark.green { background: #23784e; }
+.nav-icon.violet, .app-mark.purple { background: #6944a7; }
+.nav-icon.orange, .app-mark.orange { background: #a85219; }
+.nav-icon.gold { background: #9a6211; }
+.nav-icon.slate, .app-mark.ink { background: #455266; }
+.nav-icon.red, .app-mark.red { background: #b73c4a; }
+.machine { display: flex; align-items: start; gap: 8px; min-height: 64px; margin: 0 12px; padding: 13px 0; border-top: 1px solid var(--line); font-size: 11px; }
+.machine > div { display: grid; gap: 4px; flex: 1; }
+.machine > .dot { margin-top: 3px; }
+#machine-status { color: var(--subtle); }
+main { background: var(--surface); min-width: 0; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+.toolbar { min-height: 59px; padding: 9px 16px; border-bottom: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; justify-content: space-between; gap: 10px; -webkit-app-region: drag; }
+.heading { min-width: 95px; }
+.heading h1 { font-size: 17px; font-weight: 750; letter-spacing: -.24px; }
+.heading p { color: var(--subtle); font-size: 11px; margin-top: 2px; }
+.toolbar-actions, .activity-head > div:last-child, .actionbar > div { display: flex; align-items: center; gap: 7px; }
+.search { display: flex; align-items: center; gap: 7px; background: var(--field); border: 1px solid transparent; border-radius: 7px; padding: 0 8px; width: clamp(100px, 17vw, 205px); -webkit-app-region: no-drag; }
+.search:focus-within { border-color: var(--accent); }
+.search span { position: relative; display: inline-block; border: 1.5px solid var(--muted); width: 10px; height: 10px; flex: none; border-radius: 100%; }
+.search span::after { content: ""; position: absolute; right: -4px; bottom: -2px; background: var(--muted); height: 1.5px; width: 5px; transform: rotate(45deg); }
+.search input { min-width: 0; width: 100%; height: 27px; padding: 3px; color: var(--fg); outline: none; border: 0; background: transparent; }
+.search input:focus-visible { outline: none; }
+.small { padding: 0 6px; width: 28px; min-height: 28px; }
+.refresh { font-size: 17px; }
+.table-scroll { overflow: auto; min-width: 0; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-variant-numeric: tabular-nums; }
+th { position: sticky; top: 0; z-index: 1; background: var(--panel); border-bottom: 1px solid var(--line); height: 29px; padding: 4px 9px; font-size: 11px; font-weight: 650; color: var(--subtle); text-align: left; }
+td { height: 43px; padding: 5px 9px; border-bottom: 1px solid color-mix(in srgb, var(--line) 52%, transparent); }
+tbody tr:nth-child(even) { background: var(--stripe); }
+tbody tr:hover { background: var(--hover); }
+tbody tr:has(.check input:checked) { background: color-mix(in srgb, var(--selected) 40%, var(--surface)); }
+.check { width: 37px; text-align: center; padding-inline: 6px 2px; }
+input[type="checkbox"] { cursor: pointer; margin: 0; vertical-align: middle; accent-color: var(--accent); }
+.app-name { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.app-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.app-mark { width: 25px; height: 25px; border-radius: 7px; font-size: 9px; }
+.group { width: 16%; color: var(--subtle); }
+.version { width: 14%; color: var(--subtle); overflow-wrap: anywhere; }
+.status-cell { overflow-wrap: anywhere; }
+.state { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
+.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.green { color: var(--good); }
+.red, .danger { color: var(--bad); }
+.amber { color: var(--warn); }
+.blue { color: var(--accent); }
+.neutral { color: var(--muted); }
+.status-cell small, .next-version { display: block; color: var(--subtle); font-size: 10px; margin-top: 2px; }
+.row-actions { width: 146px; padding-right: 12px; }
+.row-actions > div { display: flex; justify-content: end; gap: 3px; }
+.row-button { font-size: 11px; border-color: transparent; background: transparent; color: var(--accent); padding-inline: 5px; }
+.row-button.danger { color: var(--bad); }
+.notice { padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--hover); overflow-wrap: anywhere; }
+.notice.error { background: color-mix(in srgb, var(--bad) 8%, var(--surface)); color: var(--bad); }
+.empty { padding: 25px 16px; color: var(--subtle); }
+.activity { background: var(--panel); border-top: 1px solid var(--line); padding: 12px 16px; min-height: 106px; max-height: 42vh; overflow: auto; }
+.activity-head, .actionbar { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
+.activity-head h2 { font-size: 14px; }
+.activity-head p { color: var(--subtle); font-size: 11px; margin-top: 3px; }
+.activity progress { width: 100%; accent-color: var(--accent); height: 7px; margin: 10px 0 4px; }
+.activity ul { list-style: none; padding: 0; margin: 0; }
+.activity li { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.activity-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.activity-row > span { color: var(--subtle); text-align: right; }
+.activity li[data-state="failed"] .activity-row > span { color: var(--bad); }
+.activity li[data-state="downloading"] .activity-row > span { color: var(--accent); }
+.activity details { font-size: 11px; color: var(--subtle); margin-top: 5px; }
+.activity summary { cursor: pointer; }
+.activity pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 112px; overflow: auto; background: var(--surface); padding: 7px; border-radius: 5px; }
+.actionbar { min-height: 51px; border-top: 1px solid var(--line); background: var(--panel); padding: 8px 16px; }
+.actionbar strong { font-size: 12px; }
+.primary { background: #0864d9; color: #fff; border-color: #0864d9; }
+.primary:hover:enabled { background: #0757bc; }
+.link { background: transparent; border-color: transparent; color: var(--accent); font-size: 11px; padding: 3px 5px; }
+@media (max-width: 930px) {
+  body { grid-template-columns: 172px minmax(0, 1fr); }
+  .group { display: none; }
+  .version { width: 17%; }
+  .row-actions { width: 125px; }
+  .toolbar, .actionbar { padding-inline: 9px; }
+}
+/* Give optional panes fixed rows so hiding them leaves the library flexible. */
+main > .toolbar { grid-row: 1; }
+main > .notice { grid-row: 2; }
+main > .table-scroll { grid-row: 3; }
+main > .activity { grid-row: 4; }
+main > .actionbar { grid-row: 5; }
+.app-mark, .nav-icon { color: #fff; }

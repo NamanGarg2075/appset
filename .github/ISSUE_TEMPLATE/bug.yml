@@ -1,0 +1,17 @@
+name: Report a bug
+description: Report a problem with AppSet
+title: "[Bug] "
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: AppSet version, operating system and architecture
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected result and actual result
+      description: Include the relevant Activity output after removing personal information.
+    validations:
+      required: true

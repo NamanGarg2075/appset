@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self';">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AppSet</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="renderer.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header"><img class="brand" src="icon.png" alt=""><strong>AppSet</strong></div>
+    <div class="sidebar-body">
+      <h2>Library</h2>
+      <nav id="views" aria-label="Library"></nav>
+      <h2>Categories</h2>
+      <nav id="categories" aria-label="Categories"></nav>
+    </div>
+    <div class="machine">
+      <span id="machine-dot" class="dot"></span>
+      <div><strong id="machine-os">Checking system</strong><span id="machine-status" role="status"></span></div>
+      <button id="help" type="button" class="small" aria-label="Package manager setup instructions" title="Setup instructions" hidden>?</button>
+    </div>
+  </aside>
+  <main>
+    <header class="toolbar">
+      <div class="heading"><h1 id="view-title">All Apps</h1><p id="view-count"></p></div>
+      <div class="toolbar-actions">
+        <label class="search"><span aria-hidden="true"></span><input id="search" type="search" aria-label="Search apps" placeholder="Search"></label>
+        <button type="button" id="refresh" class="small refresh" aria-label="Refresh apps and updates" title="Refresh apps and updates">↻</button>
+        <button type="button" id="open">Open Setup…</button>
+        <button type="button" id="save" disabled>Save Setup…</button>
+      </div>
+    </header>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div class="table-scroll" id="table-scroll">
+      <table>
+        <thead><tr>
+          <th class="check"><input id="select-visible" type="checkbox" aria-label="Select all visible apps"></th>
+          <th scope="col">Name</th><th scope="col" class="group">Category</th><th scope="col" class="version">Version</th>
+          <th scope="col">Status</th><th scope="col" class="row-actions"><span class="sr-only">Actions</span></th>
+        </tr></thead>
+        <tbody id="catalog"></tbody>
+      </table>
+      <p id="empty" class="empty" hidden></p>
+    </div>
+    <section id="queue" class="activity" aria-labelledby="queue-title" hidden>
+      <div class="activity-head">
+        <div><h2 id="queue-title">Activity</h2><p id="queue-summary" role="status"></p></div>
+        <div><button type="button" id="copy">Copy Log</button><button type="button" id="retry" hidden>Retry Failed</button><button type="button" class="small" id="dismiss" aria-label="Dismiss activity" title="Dismiss activity">×</button></div>
+      </div>
+      <progress id="queue-progress" aria-label="Overall progress" value="0" max="1"></progress>
+      <ul id="queue-list"></ul>
+    </section>
+    <footer class="actionbar">
+      <div><strong id="selection-count">0 selected</strong><button type="button" class="link" id="clear" hidden>Clear selection</button></div>
+      <div>
+        <button type="button" id="remove" class="danger" disabled>Uninstall</button>
+        <button type="button" id="update" disabled>Update</button>
+        <button type="button" id="install" class="primary" disabled>Install</button>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

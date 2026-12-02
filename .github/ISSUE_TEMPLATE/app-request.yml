@@ -1,0 +1,15 @@
+name: Suggest an app
+description: Request a new catalog entry
+title: "[App request] "
+body:
+  - type: input
+    id: app
+    attributes:
+      label: App name and official website
+    validations:
+      required: true
+  - type: textarea
+    id: package
+    attributes:
+      label: Package IDs
+      description: Share the Homebrew Cask token or WinGet ID if you know it.
