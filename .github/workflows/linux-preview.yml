@@ -143,8 +143,15 @@ jobs:
           $env:ELECTRON_RUN_AS_NODE = '1'
           $exe = Join-Path $destination 'AppSet.exe'
           $source = Join-Path $destination 'resources/app.asar/src'
-          & $exe scripts/desktop-prerequisites.cjs $source
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $script = Join-Path $env:GITHUB_WORKSPACE 'scripts/desktop-prerequisites.cjs'
+          $stdout = Join-Path $env:RUNNER_TEMP 'appset-prerequisites.out'
+          $stderr = Join-Path $env:RUNNER_TEMP 'appset-prerequisites.err'
+          $test = Start-Process $exe -ArgumentList ('"{0}" "{1}"' -f $script,$source) -PassThru -Wait `
+            -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          Get-Content $stdout,$stderr
+          if ($test.ExitCode -ne 0 -or !(Select-String -Path $stdout -SimpleMatch 'The packaged app')) {
+            throw 'AppSet did not verify WinGet readiness.'
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: AppSet-Desktop-${{ matrix.runner }}
