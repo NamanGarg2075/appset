@@ -1,26 +1,31 @@
+const { spawn } = require('node:child_process');
 const { existsSync } = require('node:fs');
 const path = require('node:path');
 
 function windowsTerminal(file, args, onOutput, outputLimit) {
-  let terminal;
-  try {
-    const bundled = process.resourcesPath && path.join(process.resourcesPath, 'node-pty');
-    const pty = bundled && existsSync(bundled) ? require(bundled) : require('node-pty');
-    terminal = pty.spawn(file, args, {
-      name: 'xterm-256color', cols: 160, rows: 30, cwd: path.dirname(file),
-      env: process.env, useConptyDll: true
-    });
-  } catch {
-    // Install normally if a pseudo-terminal cannot be started.
-    return null;
-  }
+  const worker = path.join(__dirname, 'install-terminal-worker.cjs');
   return new Promise(resolve => {
+    const child = spawn(process.execPath, [worker, file, ...args], {
+      stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }
+    });
     let stdout = '';
-    terminal.onData(chunk => {
+    let stderr = '';
+    child.stdout.setEncoding('utf8').on('data', chunk => {
       stdout = (stdout + chunk).slice(-outputLimit);
       onOutput?.(chunk);
     });
-    terminal.onExit(({ exitCode, signal }) => resolve({ code: exitCode, signal, stdout, stderr: '' }));
+    child.stderr.setEncoding('utf8').on('data', chunk => {
+      stderr = (stderr + chunk).slice(-outputLimit);
+    });
+    child.once('error', () => resolve(null));
+    child.once('close', (code, signal) => {
+      if (code === 241 && !stdout && stderr.includes('AppSet could not start the pseudo-terminal.')) {
+        resolve(null);
+      } else {
+        resolve({ code, signal, stdout, stderr });
+      }
+    });
   });
 }
 

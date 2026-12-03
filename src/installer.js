@@ -19,8 +19,8 @@ const noWindowsUpgrade = 0x8A15002B;
 
 function runCommand(file, args, { onOutput, timeout, signal, terminal, outputLimit = 8192 } = {}) {
   if (terminal && platform === 'windows' && !timeout && !signal) {
-    const result = windowsTerminal(file, args, onOutput, outputLimit);
-    if (result) return result;
+    return windowsTerminal(file, args, onOutput, outputLimit)
+      .then(result => result || runCommand(file, args, { onOutput, outputLimit }));
   }
   const console = terminal && platform === 'linux' ? linuxTerminal(file, args) : null;
   return new Promise(resolve => {
