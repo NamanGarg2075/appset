@@ -8,29 +8,27 @@ AppSet installs, updates, and uninstalls desktop apps in batches on macOS, Windo
 
 ## Install AppSet
 
-| Platform | Download | Requirement |
-| --- | --- | --- |
-| Apple Silicon Mac | [AppSet-1.0.0-mac-arm64.dmg](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-arm64.dmg) | [Homebrew](https://brew.sh/) |
-| Intel Mac | [AppSet-1.0.0-mac-x64.dmg](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-x64.dmg) | [Homebrew](https://brew.sh/) |
-| Windows x64 | [AppSet-1.0.0-win-x64-Setup.exe](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-win-x64-Setup.exe) | [WinGet](https://learn.microsoft.com/windows/package-manager/winget/#install-winget) |
-| Windows ARM64 | [AppSet-1.0.0-win-arm64-Setup.exe](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-win-arm64-Setup.exe) | [WinGet](https://learn.microsoft.com/windows/package-manager/winget/#install-winget) |
-| Ubuntu x64 | [AppSet-1.0.0-linux-amd64.deb](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-amd64.deb) | [Flatpak and Flathub](https://flathub.org/en/setup/Ubuntu) |
-| Ubuntu ARM64 | [AppSet-1.0.0-linux-arm64.deb](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-arm64.deb) | [Flatpak and Flathub](https://flathub.org/en/setup/Ubuntu) |
-| Fedora x64 | [AppSet-1.0.0-linux-x86_64.rpm](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-x86_64.rpm) | [Flatpak and Flathub](https://flathub.org/en/setup/Fedora) |
-| Fedora ARM64 | [AppSet-1.0.0-linux-aarch64.rpm](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-aarch64.rpm) | [Flatpak and Flathub](https://flathub.org/en/setup/Fedora) |
+| Platform | Download |
+| --- | --- |
+| Apple Silicon Mac | [AppSet-1.0.0-mac-arm64.dmg](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-arm64.dmg) |
+| Intel Mac | [AppSet-1.0.0-mac-x64.dmg](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-x64.dmg) |
+| Windows x64 | [AppSet-1.0.0-win-x64-Setup.exe](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-win-x64-Setup.exe) |
+| Windows ARM64 | [AppSet-1.0.0-win-arm64-Setup.exe](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-win-arm64-Setup.exe) |
+| Ubuntu x64 | [AppSet-1.0.0-linux-amd64.deb](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-amd64.deb) |
+| Ubuntu ARM64 | [AppSet-1.0.0-linux-arm64.deb](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-arm64.deb) |
+| Fedora x64 | [AppSet-1.0.0-linux-x86_64.rpm](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-x86_64.rpm) |
+| Fedora ARM64 | [AppSet-1.0.0-linux-aarch64.rpm](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-aarch64.rpm) |
 
-- **macOS** — Open the disk image and drag AppSet to Applications.
+- **macOS** — Open the disk image and drag AppSet to Applications, then open it.
 - **Windows** — Run Setup for your processor type, then open **AppSet** from Start.
 - **Ubuntu** — In the download directory, run `sudo apt install ./AppSet-1.0.0-linux-amd64.deb` on x64 or `sudo apt install ./AppSet-1.0.0-linux-arm64.deb` on ARM64.
 - **Fedora** — In the download directory, run `sudo dnf install ./AppSet-1.0.0-linux-x86_64.rpm` on x64 or `sudo dnf install ./AppSet-1.0.0-linux-aarch64.rpm` on ARM64.
 
 Run `uname -m` inside the Linux VM to check its architecture. Choose x64 for `x86_64` or ARM64 for `aarch64`.
 
-On Linux, install Flatpak if needed and enable Flathub for your current user:
+AppSet prepares its package manager automatically. The Ubuntu and Fedora installers pull in Flatpak, and AppSet enables Flathub for your account when it opens. On Windows, AppSet sets up WinGet if needed. On macOS, AppSet opens the official Homebrew installer if needed, and macOS may ask you to approve Homebrew or Apple’s Command Line Tools.
 
-```sh
-flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-```
+First-time setup needs an internet connection. If it is interrupted, use **Retry Setup** in AppSet.
 
 Linux support was tested on Ubuntu 24.04, Ubuntu 26.04, and Fedora 44 on both x64 and ARM64. AppSet manages per-user Flatpaks and detects recognized system-wide installations.
 
