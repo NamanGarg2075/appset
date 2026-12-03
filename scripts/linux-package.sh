@@ -3,10 +3,14 @@ set -euo pipefail
 
 if [[ "$FORMAT" == deb ]]; then
   apt-get update
-  DEBIAN_FRONTEND=noninteractive apt-get install -y flatpak dbus-x11 xvfb xauth /workspace/packages/*.deb
+  DEBIAN_FRONTEND=noninteractive apt-get install -y flatpak dbus dbus-x11 xvfb xauth /workspace/packages/*.deb
 else
-  dnf -y install flatpak dbus-x11 xorg-x11-server-Xvfb xorg-x11-xauth /workspace/packages/*.rpm
+  dnf -y install flatpak dbus-daemon dbus-x11 xorg-x11-server-Xvfb xorg-x11-xauth /workspace/packages/*.rpm
 fi
+
+# Containers do not start the system D-Bus service during package installation.
+mkdir -p /run/dbus
+dbus-daemon --system --fork
 
 exe="$(readlink -f "$(command -v appset)")"
 source="$(dirname "$exe")/resources/app.asar/src"
