@@ -25,3 +25,11 @@ chown appset-test "$runtime"
 chmod 700 "$runtime"
 runuser -u appset-test -- env XDG_RUNTIME_DIR="$runtime" ELECTRON_RUN_AS_NODE=1 \
   dbus-run-session -- "$exe" /workspace/scripts/flatpak-lifecycle.cjs "$source"
+
+target="ubuntu-$ARCH"
+package=(/workspace/packages/*.deb)
+if [[ "$FORMAT" == rpm ]]; then
+  target="fedora-$ARCH"
+  package=(/workspace/packages/*.rpm)
+fi
+ELECTRON_RUN_AS_NODE=1 "$exe" /workspace/scripts/updater-smoke.cjs "$source" "$target" "${package[0]}"

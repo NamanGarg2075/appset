@@ -1,6 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('appset', {
+  checkAppUpdate: () => ipcRenderer.invoke('appset:check-update'),
+  applyAppUpdate: () => ipcRenderer.invoke('appset:apply-update'),
+  onAppUpdate: callback => ipcRenderer.on('appset:self-update', (_event, state) => callback(state)),
   config: () => ipcRenderer.invoke('appset:config'),
   copy: text => ipcRenderer.invoke('appset:copy', text),
   library: retrySetup => ipcRenderer.invoke('appset:library', retrySetup),

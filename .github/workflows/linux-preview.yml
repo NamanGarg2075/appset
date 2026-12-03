@@ -6,6 +6,7 @@ on:
       - 'package*.json'
       - 'scripts/*linux*'
       - 'scripts/flatpak-lifecycle.cjs'
+      - 'scripts/updater-smoke.cjs'
       - '.github/workflows/linux-preview.yml'
   workflow_dispatch:
     inputs:
@@ -127,7 +128,9 @@ jobs:
           npm run dist:mac -- --"$ARCH"
           hdiutil verify dist/*.dmg
           resources="$PWD/dist/$BUNDLE/AppSet.app/Contents/Resources/app.asar/src"
-          ELECTRON_RUN_AS_NODE=1 "$PWD/dist/$BUNDLE/AppSet.app/Contents/MacOS/AppSet" scripts/desktop-prerequisites.cjs "$resources"
+          executable="$PWD/dist/$BUNDLE/AppSet.app/Contents/MacOS/AppSet"
+          ELECTRON_RUN_AS_NODE=1 "$executable" scripts/desktop-prerequisites.cjs "$resources"
+          ELECTRON_RUN_AS_NODE=1 "$executable" scripts/updater-smoke.cjs "$resources" "mac-$ARCH" "$PWD"/dist/*.dmg
       - name: Install AppSet and verify WinGet readiness
         if: runner.os == 'Windows'
         shell: pwsh
@@ -152,6 +155,22 @@ jobs:
           if ($test.ExitCode -ne 0 -or !(Select-String -Path $stdout -SimpleMatch 'The packaged app')) {
             throw 'AppSet did not verify WinGet readiness.'
           }
+          $updateScript = Join-Path $env:GITHUB_WORKSPACE 'scripts/updater-smoke.cjs'
+          $update = Start-Process $exe -ArgumentList ('"{0}" "{1}" "windows-{2}" "{3}"' -f $updateScript,$source,$env:ARCH,$setup.FullName) -PassThru `
+            -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          if (!$update.WaitForExit(30000)) { throw 'AppSet did not hand off the update to Setup.' }
+          Get-Content $stdout,$stderr
+          if ($update.ExitCode -ne 0 -or !(Select-String -Path $stdout -SimpleMatch 'Started the automatic Windows update')) {
+            throw 'The Windows update handoff failed.'
+          }
+          Remove-Item Env:ELECTRON_RUN_AS_NODE
+          $deadline = (Get-Date).AddSeconds(70)
+          do {
+            Start-Sleep -Seconds 2
+            $relaunched = @(Get-Process AppSet -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe })
+          } until ($relaunched.Count -or (Get-Date) -gt $deadline)
+          if (!$relaunched.Count) { throw 'AppSet did not restart after the update.' }
+          $relaunched | Stop-Process -Force
       - uses: actions/upload-artifact@v4
         with:
           name: AppSet-Desktop-${{ matrix.runner }}

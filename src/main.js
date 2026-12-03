@@ -7,17 +7,36 @@ const { maxFileSize, readProfile, writeProfile, validateIds } = require('./profi
 const { platform, managerNames, runCommand, findManager, scanLibrary, runBatch } = require('./installer');
 const { createPrerequisiteSetup } = require('./prerequisites');
 const { updateFlatpakLauncher, openFlatpak } = require('./flatpak-launchers');
+const { revision } = require('./build-info.json');
+const { createSelfUpdater, platformTarget } = require('./self-update');
+const { installAppUpdate } = require('./app-update-install');
 
 const page = path.join(__dirname, 'index.html');
 const pageUrl = pathToFileURL(page).href;
 const filters = [{ name: 'AppSet setup', extensions: ['appset', 'json'] }];
 let window;
 let running = false;
+let appUpdater;
 const syncCatalog = createCatalogSync(app.getPath('userData'));
 const prepareManager = createPrerequisiteSetup({
   platform, findManager, run: runCommand, isBusy: () => running,
   notify: message => window?.webContents.send('appset:setup-progress', message)
 });
+
+async function startSelfUpdates() {
+  const target = app.isPackaged && await platformTarget(process.platform, process.arch);
+  if (!target) return;
+  appUpdater = createSelfUpdater({
+    target, revision, cachePath: path.join(app.getPath('userData'), 'app-updates'),
+    onState: state => window?.webContents.send('appset:self-update', state),
+    install: file => installAppUpdate(target, file, {
+      run: runCommand, bundle: path.resolve(process.resourcesPath, '..', '..')
+    })
+  });
+  const check = () => appUpdater.check();
+  setTimeout(check, 3000).unref();
+  setInterval(check, 6 * 60 * 60 * 1000).unref();
+}
 
 function createWindow() {
   window = new BrowserWindow({
@@ -58,7 +77,22 @@ function handle(channel, callback) {
   });
 }
 
-handle('appset:config', () => ({ catalog, platform, manager: managerNames[platform], version: app.getVersion() }));
+handle('appset:config', () => ({
+  catalog, platform, manager: managerNames[platform], version: app.getVersion(),
+  appUpdate: appUpdater?.state()
+}));
+handle('appset:check-update', () => appUpdater?.check(true));
+handle('appset:apply-update', async () => {
+  if (running || !appUpdater) throw new Error('Wait for the current operation to finish before updating AppSet.');
+  running = true;
+  try {
+    const result = await appUpdater.apply();
+    if (result === 'restart') app.relaunch();
+    app.exit(0);
+  } finally {
+    running = false;
+  }
+});
 handle('appset:library', async retrySetup => {
   const [source, { manager, error: setupError }] = await Promise.all([
     running ? 'offline' : syncCatalog(), prepareManager(retrySetup === true)
@@ -198,7 +232,10 @@ if (!app.requestSingleInstanceLock()) {
     if (window?.isMinimized()) window.restore();
     window?.focus();
   });
-  app.whenReady().then(createWindow);
+  app.whenReady().then(async () => {
+    await startSelfUpdates();
+    if (!window) createWindow();
+  });
   app.on('activate', () => { if (!window) createWindow(); });
   app.on('before-quit', event => {
     if (running) {

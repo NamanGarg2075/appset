@@ -22,6 +22,7 @@ let catalog = [];
 let config = {};
 let records = {};
 let availability;
+let appUpdate;
 let catalogSource;
 let previousSelection;
 let selection = new Set();
@@ -223,6 +224,27 @@ function render() {
   $('machine-os').title = catalogSource === 'github' ? 'Catalog synced from GitHub' : 'Using the offline catalog';
   $('retry-setup').hidden = !config.manager || managerReady !== false || scanning;
   $('retry-setup').disabled = busy || dialogOpen;
+  renderAppUpdate();
+}
+function renderAppUpdate() {
+  const state = appUpdate;
+  $('check-app-update').hidden = !state;
+  $('check-app-update').disabled = busy || dialogOpen || ['checking', 'downloading', 'ready', 'installing'].includes(state?.phase);
+  const panel = $('app-update');
+  panel.hidden = !state || state.phase === 'idle';
+  if (panel.hidden) return;
+  const labels = {
+    checking: 'Checking for AppSet updates…',
+    current: 'AppSet is up to date.',
+    downloading: `Downloading an AppSet update · ${Math.floor((state.received || 0) * 100 / (state.size || 1))}%`,
+    ready: 'An AppSet update is ready.',
+    installing: 'Applying the AppSet update…',
+    installed: 'AppSet update applied.',
+    error: 'AppSet could not check for or download updates.'
+  };
+  $('app-update-status').textContent = state.message || labels[state.phase] || '';
+  $('apply-app-update').hidden = state.phase !== 'ready';
+  $('apply-app-update').disabled = busy || dialogOpen || scanning;
 }
 function selectedFor(operation) {
   return catalog.filter(app => selection.has(app.id) && can(app, operation)).map(app => app.id);
@@ -360,6 +382,12 @@ async function withDialog(action) {
 
 async function start() {
   config = await ui.config();
+  appUpdate = config.appUpdate;
+  ui.onAppUpdate(state => { appUpdate = state; renderAppUpdate(); });
+  $('check-app-update').addEventListener('click', () => ui.checkAppUpdate().catch(error => tell(error.message, true)));
+  $('apply-app-update').addEventListener('click', () => withDialog(async () => {
+    if (!scanning) await ui.applyAppUpdate();
+  }));
   catalog = config.catalog.slice().sort((a, b) => a.name.localeCompare(b.name));
   document.body.dataset.platform = config.platform || '';
   try {
