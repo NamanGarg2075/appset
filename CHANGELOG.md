@@ -4,6 +4,7 @@
 
 - Initial public release for macOS and Windows, with Ubuntu and Fedora support via Flatpak.
 - Smaller Mac disk images and separate x64 and ARM64 Windows setup installers.
+- Display WinGet and Flatpak download progress and use the AppSet icon for installed Windows shortcuts.
 - Check for and apply updates to AppSet itself on macOS, Windows, Ubuntu, and Fedora.
 - Prepare Homebrew, WinGet, or Flatpak with Flathub when AppSet needs it.
 - Restore Linux desktop shortcuts, verify installs, and check Flathub availability for the current architecture.
