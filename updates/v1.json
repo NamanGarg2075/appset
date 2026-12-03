@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "revision": 1,
+  "assets": {
+    "mac-x64": {
+      "sha256": "2e07e1cac95f9ee652cb9778c4bbb690b9d656f5aa5668ed695acd42886a5dad",
+      "size": 113472505
+    },
+    "mac-arm64": {
+      "sha256": "ef366910b9944d35e42750dc42f1b0f46b67c91bd50aa1c6cccd5133b24d66f6",
+      "size": 108422785
+    },
+    "windows-x64": {
+      "sha256": "7a8268efaee9fdabdc15821086f6684c45fdb6332bfeb06114b8665c6dddc862",
+      "size": 112623943
+    },
+    "windows-arm64": {
+      "sha256": "9aead40182b9565885a8923d10995e239f88f219e0e9516e2dc7ec288556eb6a",
+      "size": 106819875
+    },
+    "ubuntu-x64": {
+      "sha256": "4e9fb0dc499abea7494dc12df9daae69027d63634af6237c4907b00e4e9cad0e",
+      "size": 99098140
+    },
+    "ubuntu-arm64": {
+      "sha256": "52114e4c650d38aefe3e2ad28b6a3d1bec96bd28afaa185a0077395c43b166f1",
+      "size": 94184760
+    },
+    "fedora-x64": {
+      "sha256": "233df3e0fdb4763e2e7099612f07315e0e519a35d82ead727fb2cc8db54829d4",
+      "size": 88787089
+    },
+    "fedora-arm64": {
+      "sha256": "46df33971a1e2e4e83875645a71aaba59e061a17b506c7dc4177cfe521630bb2",
+      "size": 83733169
+    }
+  }
+}
