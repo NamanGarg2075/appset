@@ -36,9 +36,9 @@ After SignPath approves the project, configure a production policy with manual a
 
 Dispatch from `main` for `v1.0.0` with signing enabled. After approval, the workflow verifies the timestamped SignPath Foundation signature and tests installation and launch on Windows. It then replaces the installer and updates the SHA-256 manifest on the existing release.
 
-### Linux preview
+### Linux packages
 
-Install the x64 `.deb` on Ubuntu or the x64 `.rpm` on Fedora. Enable Flatpak and add Flathub to the current user’s configuration:
+Run `npm run dist:linux` on Linux to build the x64 `.deb` and `.rpm`. Install the `.deb` on Ubuntu or the `.rpm` on Fedora, then enable Flatpak and add Flathub to the current user’s configuration:
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

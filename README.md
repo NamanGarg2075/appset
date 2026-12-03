@@ -1,6 +1,6 @@
 # AppSet
 
-AppSet installs, updates, and uninstalls desktop apps in batches on macOS and Windows. Save your picks in an `.appset` file and bring them to your next computer.
+AppSet installs, updates, and uninstalls desktop apps in batches on macOS, Windows, and Linux. Save your picks in an `.appset` file and bring them to your next computer.
 
 [Website](https://namangarg2075.github.io/appset/) · [Download v1.0.0](https://github.com/NamanGarg2075/appset/releases/tag/v1.0.0) · [Suggest an app](https://github.com/NamanGarg2075/appset/issues/new?template=app-request.yml)
 
@@ -8,15 +8,29 @@ AppSet installs, updates, and uninstalls desktop apps in batches on macOS and Wi
 
 ## Install AppSet
 
-| Platform | Build | Requirement |
+| Platform | Download | Requirement |
 | --- | --- | --- |
-| Apple Silicon Mac | `mac-arm64.dmg` | [Homebrew](https://brew.sh/) |
-| Intel Mac | `mac-x64.dmg` | [Homebrew](https://brew.sh/) |
-| Windows x64 and ARM64 | [`AppSet-1.0.0-Setup.exe`](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-Setup.exe) | [Microsoft App Installer and WinGet](https://learn.microsoft.com/windows/package-manager/winget/#install-winget) |
+| Apple Silicon Mac | [AppSet-1.0.0-mac-arm64.dmg](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-arm64.dmg) | [Homebrew](https://brew.sh/) |
+| Intel Mac | [AppSet-1.0.0-mac-x64.dmg](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-x64.dmg) | [Homebrew](https://brew.sh/) |
+| Windows x64 | [AppSet-1.0.0-win-x64-Setup.exe](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-win-x64-Setup.exe) | [WinGet](https://learn.microsoft.com/windows/package-manager/winget/#install-winget) |
+| Windows ARM64 | [AppSet-1.0.0-win-arm64-Setup.exe](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-win-arm64-Setup.exe) | [WinGet](https://learn.microsoft.com/windows/package-manager/winget/#install-winget) |
+| Ubuntu x64 | [AppSet-1.0.0-linux-amd64.deb](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-amd64.deb) | [Flatpak and Flathub](https://flathub.org/en/setup/Ubuntu) |
+| Fedora x64 | [AppSet-1.0.0-linux-x86_64.rpm](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-x86_64.rpm) | [Flatpak and Flathub](https://flathub.org/en/setup/Fedora) |
 
-On macOS, open the disk image and drag AppSet to Applications. On Windows, run Setup, then open **AppSet** from Start. The installer selects the architecture automatically. Portable Windows ZIPs are also available on the release page.
+- **macOS** — Open the disk image and drag AppSet to Applications.
+- **Windows** — Run Setup for your processor type, then open **AppSet** from Start.
+- **Ubuntu** — In the download directory, run `sudo apt install ./AppSet-1.0.0-linux-amd64.deb`.
+- **Fedora** — In the download directory, run `sudo dnf install ./AppSet-1.0.0-linux-x86_64.rpm`.
 
-Release downloads use ad-hoc macOS signing and unsigned Windows binaries. Locally enforced operating-system policies may block these builds. Download hashes are available in `SHA256SUMS.txt` on the release page.
+On Linux, install Flatpak if needed and enable Flathub for your current user:
+
+```sh
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+```
+
+Linux support was tested on Ubuntu 24.04 and Fedora 44. AppSet manages per-user Flatpaks and detects recognized system-wide installations.
+
+Release downloads use ad-hoc macOS signing and unsigned Windows binaries. Locally enforced operating-system policies may block these builds. Download hashes are available in [`SHA256SUMS.txt`](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/SHA256SUMS.txt).
 
 ## Use AppSet
 
