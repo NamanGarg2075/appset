@@ -10,3 +10,21 @@ figure{margin:65px 0 0}.stage{overflow:hidden;border-radius:25px;background:radi
 @media(max-width:740px){.wrap{width:calc(100% - 36px)}.masthead nav{gap:12px;font-size:.9rem}.feature,.feature.reverse,.platforms{grid-template-columns:1fr;gap:22px}.feature.reverse .example{order:0}.grid{grid-template-columns:repeat(2,1fr)}.features,.details,.panel,.download{padding-block:55px}}
 @media(max-width:450px){.masthead nav{display:none}.grid{grid-template-columns:1fr}.hero h1{font-size:clamp(2.6rem,11vw,4rem)}.download .buttons .pill{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+body{background:#f7f6f2;color:#192620}
+.masthead{padding-block:22px}
+.hero h1{font-family:Georgia,serif;letter-spacing:-.065em;line-height:.97}
+.hero h1 em{color:#427259;font-weight:normal}
+.pill.blue,.pill.dark{background:#203e32;color:white}
+.stage{background:radial-gradient(ellipse at 28% 12%,#a6c9a4,transparent 62%),linear-gradient(125deg,#416858,#102e26);border:1px solid #809782;border-radius:28px;padding:clamp(20px,5vw,72px) clamp(18px,5vw,70px) 0;overflow:hidden}
+.stage img{border-radius:12px 12px 0 0;box-shadow:0 16px 65px #0b201c66}
+.platforms article,.download{background:#172f28;color:#eff8ef}
+.download{background:radial-gradient(ellipse at top right,#375c47,transparent 60%),#172f28}
+.picker:not([hidden]){display:grid;grid-template-columns:1fr 1fr auto;gap:18px;align-items:end;text-align:left;max-width:810px;margin:32px auto;padding:clamp(18px,4vw,40px);border:1px solid #ffffff35;border-radius:22px;background:#ffffff0c}
+.picker label{font-size:.85rem;color:#d1e2d6}
+.picker select{display:block;width:100%;font:inherit;font-size:1rem;background:#f8faf6;color:#192d24;border:0;border-radius:10px;padding:14px;margin-top:8px}
+.instructions{grid-column:1/-1;border-top:1px solid #ffffff36;padding-top:20px;overflow-wrap:anywhere}
+.instructions p{margin:8px 0;color:#eef7ee}
+.instructions small{color:#c4d9cb}
+@media(max-width:680px){.picker:not([hidden]){grid-template-columns:1fr}.picker .pill{text-align:center}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.hero h1,.hero>.buttons,.hero figure{animation:arrive .8s both}.hero figure{animation-delay:.15s}.pill{transition:transform .2s,box-shadow .2s}.pill:hover{transform:translateY(-2px);box-shadow:0 6px 18px #16291f22}@keyframes arrive{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}}

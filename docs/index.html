@@ -11,12 +11,12 @@
 <body>
 <header class="wrap masthead">
   <a class="brand" href="./"><img src="assets/icon.png" width="32" height="32" alt="">AppSet</a>
-  <nav aria-label="Main navigation"><a href="#features">Features</a><a href="#platforms">Platforms</a><a href="#details">Details</a></nav>
+  <nav aria-label="Main navigation"><a href="#features">Features</a><a href="#platforms">Platforms</a><a href="#details">Details</a><a href="#download">Installation</a></nav>
   <a class="pill dark" href="#download">Download</a>
 </header>
 <main>
   <section class="wrap hero">
-    <h1>Set up your apps<br>in one go.</h1>
+    <h1>Your apps, together.<br><em>On every computer.</em></h1>
     <p>Choose the apps you use, install them in a batch, and save the list for your next Mac, Windows PC, or Linux computer.</p>
     <div class="buttons"><a class="pill blue" href="#download">Download AppSet</a><a class="pill outline" href="#features">See how it works</a></div>
     <p class="meta">Free and open source · macOS, Windows, and Linux</p>
@@ -49,7 +49,13 @@
     <article><h3>Open source</h3><p>Read the source, suggest an app, or report an issue on GitHub.</p></article>
   </div></section>
   <section class="download" id="download"><div class="wrap">
-    <h2>Download AppSet 1.0.0</h2><p>Choose the build for your computer.</p>
+    <h2>Install AppSet</h2><p>Choose your operating system and processor to get AppSet 1.0.0.</p>
+    <div class="picker" hidden>
+      <label>Operating system<select id="system"><option>macOS</option><option>Windows</option><option>Ubuntu</option><option>Fedora</option></select></label>
+      <label>Processor<select id="cpu"></select></label>
+      <a class="pill light" id="installer">Download installer</a>
+      <div class="instructions" aria-live="polite"><strong id="filename"></strong><p id="guide"></p><small id="chiphelp"></small></div>
+    </div>
     <div class="buttons">
       <a class="pill light" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-arm64.dmg">Mac · Apple Silicon</a>
       <a class="pill translucent" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-x64.dmg">Mac · Intel</a>
@@ -64,5 +70,6 @@
   </div></section>
 </main>
 <footer class="wrap"><span>AppSet · MIT License</span><a href="https://github.com/NamanGarg2075/appset">View on GitHub</a></footer>
+<script src="installer.js"></script>
 </body>
 </html>
