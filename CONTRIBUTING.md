@@ -23,6 +23,9 @@ Build both architectures from the release commit.
 ```sh
 npm run dist:mac -- --arm64 --x64
 npm run dist:win -- --x64 --arm64
+npm run dist:win:installer -- --x64 --arm64
 ```
 
 Build the DMGs using macOS. Verify the built app and ZIP contents, generate SHA-256 hashes, and attach the packages and `SHA256SUMS.txt` to a draft GitHub release. Publish the release after verifying its assets. The website is plain HTML and CSS in `docs/` and deploys from `main`.
+
+The **Build and attach Windows setup** workflow builds an x64 and ARM64 installer from an existing release tag, tests installation and launch on Windows, and updates the release checksums.

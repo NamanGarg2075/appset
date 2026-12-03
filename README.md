@@ -12,10 +12,11 @@ AppSet installs, updates, and uninstalls desktop apps in batches on macOS and Wi
 | --- | --- | --- |
 | Apple Silicon Mac | `mac-arm64.dmg` | [Homebrew](https://brew.sh/) |
 | Intel Mac | `mac-x64.dmg` | [Homebrew](https://brew.sh/) |
-| Windows x64 | `win-x64.zip` | [Microsoft App Installer and WinGet](https://learn.microsoft.com/windows/package-manager/winget/#install-winget) |
-| Windows ARM64 | `win-arm64.zip` | [Microsoft App Installer and WinGet](https://learn.microsoft.com/windows/package-manager/winget/#install-winget) |
+| Windows x64 and ARM64 | [`AppSet-1.0.0-Setup.exe`](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-Setup.exe) | [Microsoft App Installer and WinGet](https://learn.microsoft.com/windows/package-manager/winget/#install-winget) |
 
-On macOS, open the disk image and drag AppSet to Applications. On Windows, extract the ZIP and launch `AppSet.exe`. Release downloads use ad-hoc macOS signing and unsigned Windows binaries. Locally enforced operating-system policies may block these builds. Download hashes are available in `SHA256SUMS.txt` on the release page.
+On macOS, open the disk image and drag AppSet to Applications. On Windows, run Setup, then open **AppSet** from Start. The installer selects the architecture automatically. Portable Windows ZIPs are also available on the release page.
+
+Release downloads use ad-hoc macOS signing and unsigned Windows binaries. Locally enforced operating-system policies may block these builds. Download hashes are available in `SHA256SUMS.txt` on the release page.
 
 ## Use AppSet
 
