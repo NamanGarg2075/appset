@@ -78,11 +78,11 @@ async function installHomebrew(run, notify) {
     const resultFile = path.join(directory, 'result');
     await writeFile(command, [
       '#!/bin/bash',
-      'cd -- "$(dirname -- "$0")" || exit 1',
+      'cd -- "$(/usr/bin/dirname -- "$0")" || exit 1',
       'trap \'printf "%s\\n" "$?" > result\' EXIT',
       'printf "%s\\n" "AppSet is installing Homebrew. Approve any macOS prompts."',
       '/usr/bin/sudo -v || exit 1',
-      'env -u INTERACTIVE -u HOMEBREW_NO_SUDO NONINTERACTIVE=1 /usr/bin/arch -x86_64 /bin/bash ./install.sh',
+      '/usr/bin/env -u INTERACTIVE -u HOMEBREW_NO_SUDO NONINTERACTIVE=1 /usr/bin/arch -x86_64 /bin/bash ./install.sh',
       ''
     ].join('\n'), { mode: 0o700 });
     notify('Approve Homebrew installation in the window AppSet opened.');

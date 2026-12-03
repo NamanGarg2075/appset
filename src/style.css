@@ -63,6 +63,7 @@ h1, h2, p { margin: 0; }
 .machine > div { display: grid; gap: 4px; flex: 1; }
 .machine > .dot { margin-top: 3px; }
 #machine-status { color: var(--subtle); }
+#retry-setup { justify-self: start; min-height: 28px; margin-top: 4px; }
 main { background: var(--surface); min-width: 0; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
 .toolbar { min-height: 59px; padding: 9px 16px; border-bottom: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; justify-content: space-between; gap: 10px; -webkit-app-region: drag; }
 .heading { min-width: 95px; }
