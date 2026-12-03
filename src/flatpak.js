@@ -30,7 +30,7 @@ async function prepareFlathub(invoke, onSetup) {
   if (options?.includes('disabled')) throw new Error('Flathub is disabled for this account.');
   if (options) return;
   onSetup();
-  const result = await invoke(['remote-add', '--user', '--if-not-exists', '--noninteractive', 'flathub', flathubRepo],
+  const result = await invoke(['remote-add', '--user', '--if-not-exists', 'flathub', flathubRepo],
     { timeout: 120000 });
   if (result.code !== 0) {
     const message = result.error || result.stderr?.trim();

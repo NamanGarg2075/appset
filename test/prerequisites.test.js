@@ -28,7 +28,7 @@ function testSetup(remote) {
 test('first launch automatically adds Flathub once for the user, including concurrent requests', async () => {
   const { prepare, calls, messages, manager } = testSetup('');
   assert.deepEqual(await Promise.all([prepare(), prepare()]), [{ manager }, { manager }]);
-  assert.deepEqual(calls[1], ['remote-add', '--user', '--if-not-exists', '--noninteractive', 'flathub',
+  assert.deepEqual(calls[1], ['remote-add', '--user', '--if-not-exists', 'flathub',
     'https://dl.flathub.org/repo/flathub.flatpakrepo']);
   await prepare(true);
   assert.equal(calls.filter(([command]) => command === 'remote-add').length, 1);

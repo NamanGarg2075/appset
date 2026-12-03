@@ -5,11 +5,11 @@ if [[ "$FORMAT" == deb ]]; then
   apt-get update
   DEBIAN_FRONTEND=noninteractive apt-get install -y /workspace/packages/*.deb
   command -v flatpak
-  DEBIAN_FRONTEND=noninteractive apt-get install -y dbus dbus-x11
+  DEBIAN_FRONTEND=noninteractive apt-get install -y dbus dbus-x11 ca-certificates
 else
   dnf -y --setopt=timeout=20 --setopt=retries=3 install /workspace/packages/*.rpm
   command -v flatpak
-  dnf -y --setopt=timeout=20 --setopt=retries=3 install dbus-daemon dbus-x11
+  dnf -y --setopt=timeout=20 --setopt=retries=3 install dbus-daemon dbus-x11 util-linux ca-certificates
 fi
 
 # Containers do not start the system D-Bus service during package installation.
