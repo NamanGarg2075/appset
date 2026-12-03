@@ -35,3 +35,15 @@ The **Build and sign Windows Setup** workflow builds and smoke-tests the install
 After SignPath approves the project, configure a production policy with manual approval and GitHub Actions origin verification. Use [the Setup artifact configuration](.github/signpath/setup-v1.xml) to sign the outer installer with Authenticode. Configure the repository variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`, and `SIGNPATH_ARTIFACT_CONFIGURATION_SLUG`. Store the submitter token as the GitHub Actions secret `SIGNPATH_API_TOKEN`. See [SignPath’s GitHub Actions guide](https://docs.signpath.io/trusted-build-systems/github).
 
 Dispatch from `main` for `v1.0.0` with signing enabled. After approval, the workflow verifies the timestamped SignPath Foundation signature and tests installation and launch on Windows. It then replaces the installer and updates the SHA-256 manifest on the existing release.
+
+### Linux preview
+
+Install the x64 `.deb` on Ubuntu or the x64 `.rpm` on Fedora. Enable Flatpak and add Flathub to the current user’s configuration:
+
+```sh
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+```
+
+AppSet manages per-user Flatpaks and displays recognized system-wide copies. Saved setups use the same app IDs across platforms. To add Linux support to a catalog entry, set `linux` to its verified Flathub application ID.
+
+The **Linux and installer-size preview** workflow packages AppSet, checks the Flatpak lifecycle in Ubuntu and Fedora using a fixture repository, and produces separate x64 and ARM64 Windows installers for size comparison.

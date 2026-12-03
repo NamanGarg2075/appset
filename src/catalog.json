@@ -23,5 +23,10 @@
   {"id":"7zip","name":"7-Zip","mark":"7z","color":"ink","category":"Utilities","summary":"File compression","windows":"7zip.7zip"},
   {"id":"powertoys","name":"PowerToys","mark":"Pt","color":"purple","category":"Utilities","summary":"Windows desktop tools","windows":"Microsoft.PowerToys"},
   {"id":"keka","name":"Keka","mark":"Ke","color":"orange","category":"Utilities","summary":"File compression","mac":"keka","macBundle":"Keka.app"},
-  {"id":"raycast","name":"Raycast","mark":"Ra","color":"red","category":"Utilities","summary":"App launcher and shortcuts","mac":"raycast","macBundle":"Raycast.app"}
+  {"id":"raycast","name":"Raycast","mark":"Ra","color":"red","category":"Utilities","summary":"App launcher and shortcuts","mac":"raycast","macBundle":"Raycast.app"},
+  {"id":"1password","name":"1Password","mark":"1P","color":"blue","category":"Utilities","summary":"Password manager","windows":"AgileBits.1Password","mac":"1password","linux":"com.onepassword.OnePassword"},
+  {"id":"gimp","name":"GIMP","mark":"Gi","color":"ink","category":"Media","summary":"Image editor","windows":"GIMP.GIMP","mac":"gimp","linux":"org.gimp.GIMP"},
+  {"id":"handbrake","name":"HandBrake","mark":"Hb","color":"orange","category":"Media","summary":"Video transcoder","windows":"HandBrake.HandBrake","mac":"handbrake-app","linux":"fr.handbrake.ghb"},
+  {"id":"inkscape","name":"Inkscape","mark":"In","color":"purple","category":"Media","summary":"Vector graphics editor","windows":"Inkscape.Inkscape","mac":"inkscape","linux":"org.inkscape.Inkscape"},
+  {"id":"zoom","name":"Zoom Workplace","mark":"Zm","color":"blue","category":"Communication","summary":"Video meetings and team chat","windows":"Zoom.Zoom","mac":"zoom","linux":"us.zoom.Zoom"}
 ]

@@ -22,6 +22,7 @@ function command(...args) {
 function exportRuntime() {
   const directory = path.join(work, 'runtime');
   mkdirSync(path.join(directory, 'usr', 'lib'), { recursive: true });
+  mkdirSync(path.join(directory, 'files'));
   writeFileSync(path.join(directory, 'usr', 'lib', 'appset-ci-fixture'), 'test runtime\n');
   writeFileSync(path.join(directory, 'metadata'), `[Runtime]\nname=${runtimeId}\nruntime=${runtime}\nsdk=${runtime}\n`);
   command('build-export', '--runtime', repo, directory, 'stable');

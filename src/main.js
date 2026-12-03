@@ -69,7 +69,20 @@ handle('appset:copy', text => {
   if (typeof text !== 'string' || text.length > 500000) throw new Error('The activity log is too large.');
   clipboard.writeText(text);
 });
-handle('appset:help', () => setupUrls[platform] && shell.openExternal(setupUrls[platform]));
+handle('appset:help', async () => {
+  const url = setupUrls[platform];
+  if (!url) return;
+  if (platform !== 'linux') return shell.openExternal(url);
+  const command = 'flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo';
+  const { response } = await dialog.showMessageBox(window, {
+    message: 'Set up Flatpak and Flathub',
+    detail: `Install Flatpak using the guide for your distribution, then run this command in the terminal to enable Flathub for your user account.\n\n${command}\n\nReturn to AppSet and click Refresh.`,
+    buttons: ['Open Setup Guide', 'Copy Command', 'Close'],
+    cancelId: 2
+  });
+  if (response === 0) await shell.openExternal(url);
+  if (response === 1) clipboard.writeText(command);
+});
 
 handle('appset:open', async () => {
   if (running) return null;
