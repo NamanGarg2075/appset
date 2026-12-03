@@ -34,6 +34,12 @@ Linux support was tested on Ubuntu 24.04, Ubuntu 26.04, and Fedora 44 on both x6
 
 Release downloads use ad-hoc macOS signing and unsigned Windows binaries. Locally enforced operating-system policies may block these builds. Download hashes are available in [`SHA256SUMS.txt`](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/SHA256SUMS.txt).
 
+## AppSet updates
+
+AppSet checks for its own updates in the background. When a verified download is ready, choose **Restart and update**. Linux may ask for a system administrator password. On macOS, AppSet needs write access to the folder containing AppSet.app.
+
+Install the updater-enabled 1.0.0 build once to receive later updates. The **Refresh** button continues to check the app catalog and versions of apps you manage.
+
 ## Use AppSet
 
 1. Choose apps and select **Install**. Use **Save Setup…** to reuse the list and **Open Setup…** to import one.

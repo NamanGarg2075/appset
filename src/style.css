@@ -136,7 +136,7 @@ input[type="checkbox"] { cursor: pointer; margin: 0; vertical-align: middle; acc
 }
 /* Give optional panes fixed rows so hiding them leaves the library flexible. */
 main > .toolbar { grid-row: 1; }
-main > .notice { grid-row: 2; }
+main > .messages { grid-row: 2; }
 main > .table-scroll { grid-row: 3; }
 main > .activity { grid-row: 4; }
 main > .actionbar { grid-row: 5; }

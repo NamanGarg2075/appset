@@ -43,3 +43,10 @@ Run `npm run dist:linux -- --x64` or `npm run dist:linux -- --arm64` on Linux to
 AppSet manages per-user Flatpaks and displays recognized system-wide copies. Saved setups use the same app IDs across platforms. To add Linux support to a catalog entry, set `linux` to its verified Flathub application ID.
 
 The **Linux packages** workflow builds x64 and ARM64 installers on native runners and checks automatic Flathub setup before testing the Flatpak lifecycle in Ubuntu and Fedora with a fixture repository.
+
+
+### Publishing AppSet updates
+
+Increase the internal revision in [src/build-info.json](src/build-info.json) whenever you publish a new set of AppSet binaries. The revision increases even when the public version and release tag stay the same.
+
+Build and test all eight platform installers from the same revision. Publish the installers and checksums before updating the feed. Once the final assets appear on the public release, run `node scripts/update-manifest.cjs` from the project directory, commit `updates/v1.json`, and push it to `main`. The script reads the GitHub release digests. AppSet checks the platform, revision, size, and SHA-256 before using an installer.
