@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
-const { mkdtemp, rm, stat, writeFile } = require('node:fs/promises');
+const { mkdtemp, rm, stat, writeFile } =
+  (process.versions.electron ? require('original-fs') : require('node:fs')).promises;
 const path = require('node:path');
 const { tmpdir } = require('node:os');
 
@@ -38,7 +39,7 @@ async function main() {
     assert.equal(signature.code, 0, signature.stderr);
     console.log('The AppSet 1.0.0 disk image replaced the installed bundle in place.');
   } finally {
-    await rm(work, { recursive: true, force: true });
+    await rm(work, { recursive: true, force: true, maxRetries: 3 });
   }
 }
 

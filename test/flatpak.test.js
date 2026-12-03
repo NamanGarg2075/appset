@@ -100,7 +100,9 @@ test('an older Sublime Flatpak remains detected and removable after the catalog 
   assert.equal(commands.at(-1).at(-1), 'app/' + old);
 });
 
-test('the launcher fallback exposes Flatpak exports and preserves an existing user shortcut', async t => {
+test('the launcher fallback exposes Flatpak exports and preserves an existing user shortcut', {
+  skip: process.platform === 'win32'
+}, async t => {
   const dataHome = await mkdtemp(path.join(tmpdir(), 'appset-launcher-test-'));
   t.after(() => rm(dataHome, { recursive: true, force: true }));
   const dir = path.join(dataHome, 'flatpak/exports/share');

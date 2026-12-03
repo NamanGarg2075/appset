@@ -1,5 +1,7 @@
 const { spawn } = require('node:child_process');
-const { lstat, mkdir, mkdtemp, realpath, rename, rm } = require('node:fs/promises');
+// The previous bundle contains app.asar, which must be removed as a file.
+const { lstat, mkdir, mkdtemp, realpath, rename, rm } =
+  (process.versions.electron ? require('original-fs') : require('node:fs')).promises;
 const path = require('node:path');
 
 async function swapMacApp(file, bundle, run) {
@@ -53,7 +55,7 @@ async function swapMacApp(file, bundle, run) {
   } finally {
     const detached = !attached || (await run('/usr/bin/hdiutil', ['detach', mounted], { timeout: 15000 })
       .catch(() => ({ code: null }))).code === 0;
-    if (!keepBackup && detached) await rm(working, { recursive: true, force: true }).catch(() => {});
+    if (!keepBackup && detached) await rm(working, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
   }
   return 'restart';
 }
