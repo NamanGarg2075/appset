@@ -1,4 +1,4 @@
-name: Build and attach Windows setup
+name: Build and sign Windows Setup
 on:
   workflow_dispatch:
     inputs:
@@ -6,14 +6,49 @@ on:
         description: Existing release tag to build
         type: string
         required: true
+        default: v1.0.0
+      sign_with_signpath:
+        description: Submit to SignPath and replace Setup on the existing v1.0.0 release after verification
+        type: boolean
+        default: false
 
 permissions:
+  actions: read
   contents: read
+
+concurrency:
+  group: windows-setup-${{ inputs.release_tag }}
+  cancel-in-progress: false
 
 jobs:
   setup:
     runs-on: windows-latest
+    timeout-minutes: 210
     steps:
+      - name: Check release target and signing configuration
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          SIGN_REQUESTED: ${{ inputs.sign_with_signpath }}
+          SIGNPATH_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          SIGNPATH_SIGNING_POLICY_SLUG: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          SIGNPATH_ARTIFACT_CONFIGURATION_SLUG: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+        run: |
+          if ($env:RELEASE_TAG -ne 'v1.0.0') { throw 'This workflow targets the existing AppSet v1.0.0 release.' }
+          if ($env:SIGN_REQUESTED -eq 'true') {
+            if ($env:GITHUB_REF -ne 'refs/heads/main') { throw 'Dispatch signing from the main branch.' }
+            $settings = @(
+              'SIGNPATH_TOKEN', 'SIGNPATH_ORGANIZATION_ID', 'SIGNPATH_PROJECT_SLUG',
+              'SIGNPATH_SIGNING_POLICY_SLUG', 'SIGNPATH_ARTIFACT_CONFIGURATION_SLUG'
+            )
+            foreach ($setting in $settings) {
+              if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($setting))) {
+                throw "Missing SignPath configuration: $setting"
+              }
+            }
+          }
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.release_tag }}
@@ -32,10 +67,47 @@ jobs:
           if ($env:RELEASE_TAG -ne "v$version") { throw 'Tag does not match package version.' }
           npm run dist:win:installer -- --x64 --arm64 "-c.nsis.artifactName=AppSet-$version-Setup.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Install and launch AppSet
+      - name: Upload unsigned Setup for signing or CI testing
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: AppSet-Windows-Unsigned-Setup
+          path: dist/AppSet-1.0.0-Setup.exe
+          if-no-files-found: error
+      - name: Submit Setup to SignPath
+        if: ${{ inputs.sign_with_signpath }}
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          github-token: ${{ github.token }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 10800
+          output-artifact-directory: signed
+      - name: Verify SignPath Authenticode signature
+        if: ${{ inputs.sign_with_signpath }}
         shell: pwsh
         run: |
-          $setup = Get-Item dist/AppSet-*-Setup.exe
+          $setup = Get-Item -LiteralPath signed/AppSet-1.0.0-Setup.exe -ErrorAction Stop
+          $signature = Get-AuthenticodeSignature -LiteralPath $setup.FullName
+          if ($signature.Status -ne 'Valid' -or
+              $signature.SignerCertificate.Subject -notmatch '(?:^|,\s*)CN=SignPath Foundation(?:,|$)' -or
+              !$signature.TimeStamperCertificate) {
+            throw "Setup failed SignPath Authenticode verification: $($signature.Status)."
+          }
+      - name: Install and launch AppSet
+        shell: pwsh
+        env:
+          SETUP_FILE: ${{ inputs.sign_with_signpath && 'signed/AppSet-1.0.0-Setup.exe' || 'dist/AppSet-1.0.0-Setup.exe' }}
+        run: |
+          $setup = Get-Item -LiteralPath $env:SETUP_FILE -ErrorAction Stop
+          if ($setup.VersionInfo.ProductName -ne 'AppSet' -or $setup.VersionInfo.ProductVersion -ne '1.0.0') {
+            throw 'The installer does not identify itself as AppSet 1.0.0.'
+          }
           $destination = Join-Path $env:RUNNER_TEMP 'AppSetInstallTest'
           $installer = Start-Process $setup.FullName -ArgumentList '/S', "/D=$destination" -PassThru -Wait
           if ($installer.ExitCode -ne 0) { throw "Setup returned $($installer.ExitCode)." }
@@ -49,12 +121,14 @@ jobs:
             if (!$app.HasExited) { Stop-Process -Id $app.Id -Force }
           }
       - uses: actions/upload-artifact@v4
+        if: ${{ inputs.sign_with_signpath }}
         with:
-          name: AppSet-Windows-Setup
-          path: dist/AppSet-*-Setup.exe
+          name: AppSet-Windows-Signed-Setup
+          path: signed/AppSet-1.0.0-Setup.exe
           if-no-files-found: error
 
   attach:
+    if: ${{ inputs.sign_with_signpath }}
     needs: setup
     runs-on: ubuntu-latest
     permissions:
@@ -62,7 +136,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: AppSet-Windows-Setup
+          name: AppSet-Windows-Signed-Setup
       - name: Attach setup and update checksums
         shell: bash
         env:
@@ -71,10 +145,19 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
-          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$RELEASE_TAG" == v1.0.0 ]]
+          [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" == false ]]
           installer="AppSet-${RELEASE_TAG#v}-Setup.exe"
           gh release download "$RELEASE_TAG" --pattern SHA256SUMS.txt
           awk -v name="$installer" '$2 != name' SHA256SUMS.txt > checksums.next
           sha256sum "$installer" >> checksums.next
           mv checksums.next SHA256SUMS.txt
           gh release upload "$RELEASE_TAG" "$installer" SHA256SUMS.txt --clobber
+          actual="$(sha256sum "$installer" | cut -d' ' -f1)"
+          published="$(gh api "repos/$GH_REPO/releases/tags/$RELEASE_TAG" --jq '.assets[] | select(.name == "AppSet-1.0.0-Setup.exe") | .digest')"
+          [[ "$published" == "sha256:$actual" ]]
+          gh release view "$RELEASE_TAG" --json body --jq .body > release-notes.md
+          if ! grep -Fq 'The Windows Setup installer is signed by SignPath Foundation.' release-notes.md; then
+            sed -i 's/Windows packages are unsigned./The Windows Setup installer is signed by SignPath Foundation. Portable Windows ZIPs contain unsigned AppSet builds./' release-notes.md
+            gh release edit "$RELEASE_TAG" --notes-file release-notes.md
+          fi

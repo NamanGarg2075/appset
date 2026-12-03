@@ -28,4 +28,10 @@ npm run dist:win:installer -- --x64 --arm64
 
 Build the DMGs using macOS. Verify the built app and ZIP contents, generate SHA-256 hashes, and attach the packages and `SHA256SUMS.txt` to a draft GitHub release. Publish the release after verifying its assets. The website is plain HTML and CSS in `docs/` and deploys from `main`.
 
-The **Build and attach Windows setup** workflow builds an x64 and ARM64 installer from an existing release tag, tests installation and launch on Windows, and updates the release checksums.
+### Windows Setup signing
+
+The **Build and sign Windows Setup** workflow builds and smoke-tests the installer from the existing `v1.0.0` tag. With signing disabled, the unsigned installer is available as a CI artifact for testing.
+
+After SignPath approves the project, configure a production policy with manual approval and GitHub Actions origin verification. Use [the Setup artifact configuration](.github/signpath/setup-v1.xml) to sign the outer installer with Authenticode. Configure the repository variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`, and `SIGNPATH_ARTIFACT_CONFIGURATION_SLUG`. Store the submitter token as the GitHub Actions secret `SIGNPATH_API_TOKEN`. See [SignPath’s GitHub Actions guide](https://docs.signpath.io/trusted-build-systems/github).
+
+Dispatch from `main` for `v1.0.0` with signing enabled. After approval, the workflow verifies the timestamped SignPath Foundation signature and tests installation and launch on Windows. It then replaces the installer and updates the SHA-256 manifest on the existing release.
