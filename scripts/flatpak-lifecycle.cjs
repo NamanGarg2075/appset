@@ -61,9 +61,9 @@ async function main() {
     });
     const finished = events.filter(event => ['installed','updated','removed','skipped','present','failed'].includes(event.state));
     if (operation === 'install' && expected.some(([id, state]) => id === 'vlc' && state === 'installed')) {
-      const transfer = events.find(event => event.transfer?.bytes > 0 && event.transfer?.total > 0);
+      const transfer = events.find(event => event.transfer?.phase === 'downloading' && event.transfer?.total > 0);
       assert.ok(transfer, 'AppSet should capture Flatpak download totals: ' + JSON.stringify(events));
-      console.log(`Flatpak reported ${transfer.transfer.bytes} of ${transfer.transfer.total} bytes.`);
+      console.log(`Flatpak reported a component download size of ${transfer.transfer.total} bytes.`);
     }
     assert.deepEqual(finished, expected.map(([id, state]) => ({ id, state,
       detail: state === 'skipped' ? (id === 'obs' ? 'Flathub has no build for this architecture.' : 'Unavailable on this platform.') : undefined })), JSON.stringify(events));

@@ -2,6 +2,7 @@ const { stripVTControlCharacters } = require('node:util');
 
 const amount = '(\\d+(?:[.,]\\d+)?)\\s*(bytes?|[KMGT]i?B|B)';
 const bytePair = new RegExp(`${amount}\\s*/\\s*${amount}`, 'i');
+const estimatedRow = new RegExp(`^(\\d+)\\.\\s+.*?\\s<\\s*${amount}$`, 'i');
 
 function asBytes(value, unit, platform) {
   const prefix = ' kmgt'.indexOf(unit.toLowerCase()[0]);
@@ -18,6 +19,7 @@ function createInstallProgress(platform, operation, send, clock = Date.now) {
   let bytes;
   let total;
   let percent;
+  const estimatedTotals = new Map();
   let previousState;
   let pending = '';
   let sentElapsed;
@@ -58,12 +60,18 @@ function createInstallProgress(platform, operation, send, clock = Date.now) {
       return line;
     }
 
+    const estimate = estimatedRow.exec(line);
+    if (estimate) {
+      estimatedTotals.set(Number(estimate[1]), asBytes(estimate[2], estimate[3], platform));
+      return line;
+    }
     const position = /^(?:Installing|Updating)\s+(\d+)\s*\/\s*(\d+)/i.exec(line);
     if (position) {
       const current = Number(position[1]);
       if (component !== current) {
         component = current;
-        bytes = total = percent = undefined;
+        bytes = percent = undefined;
+        total = estimatedTotals.get(current);
       }
       components = Number(position[2]);
       const value = /\b(\d{1,3})\s*%/.exec(line);

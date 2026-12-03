@@ -325,7 +325,8 @@ function transferLabel({ phase, bytes, total, percent, component, components, el
   const formatSize = value => value < scale * scale ? `${(value / scale).toFixed(1)} KB`
     : `${(value / scale ** 2).toFixed(1)} MB`;
   const sizes = bytes !== undefined && total > 0 ? `${formatSize(bytes)} of ${formatSize(total)}`
-    : bytes !== undefined ? `${formatSize(bytes)} received` : '';
+    : bytes !== undefined ? `${formatSize(bytes)} received`
+    : total > 0 ? `Up to ${formatSize(total)}` : '';
   const amount = phase === 'downloading' ? sizes || (percent !== undefined ? percent + '%' : '') : '';
   return [states[phase], amount, components > 1 && component ? `Part ${component}/${components}` : '', duration]
     .filter(Boolean).join(' · ');

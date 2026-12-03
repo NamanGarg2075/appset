@@ -33,8 +33,9 @@ test('Flatpak rows report the active component and preserve completed progress a
     assert.equal(status.total, 20e6);
     assert.equal(status.component, 2);
     assert.equal(status.components, 3);
-    monitor.output('Updating 3/3… ██ 9%\r');
+    monitor.output('3.     org.example.Runtime       stable     i      flathub      < 4.2 MB\rUpdating 3/3… ██ 9%\r');
     assert.equal(events.at(-1).transfer.component, 3);
     assert.equal(events.at(-1).transfer.bytes, undefined);
+    assert.equal(events.at(-1).transfer.total, 4.2e6);
   } finally { monitor.finish(); }
 });
