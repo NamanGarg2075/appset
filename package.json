@@ -25,7 +25,9 @@
     "files": [
       "src/**/*",
       "package.json",
-      "LICENSE"
+      "LICENSE",
+      "!node_modules/node-pty{,/**/*}",
+      "!node_modules/node-addon-api{,/**/*}"
     ],
     "npmRebuild": false,
     "mac": {
@@ -36,7 +38,19 @@
     },
     "win": {
       "icon": "src/icon.png",
-      "signAndEditExecutable": false
+      "signExecutable": false,
+      "extraResources": [
+        {
+          "from": "node_modules/node-pty",
+          "to": "node-pty",
+          "filter": [
+            "package.json",
+            "LICENSE",
+            "lib/**/*.js",
+            "prebuilds/win32-${arch}/*.node"
+          ]
+        }
+      ]
     },
     "nsis": {
       "oneClick": true,
@@ -67,7 +81,8 @@
         "libuuid1",
         "libsecret-1-0",
         "flatpak",
-        "pkexec"
+        "pkexec",
+        "bsdutils"
       ]
     },
     "rpm": {
@@ -81,9 +96,13 @@
         "at-spi2-core",
         "(libuuid or libuuid1)",
         "flatpak",
-        "polkit"
+        "polkit",
+        "util-linux"
       ]
     }
   },
-  "homepage": "https://namangarg2075.github.io/appset/"
+  "homepage": "https://namangarg2075.github.io/appset/",
+  "optionalDependencies": {
+    "node-pty": "1.1.0"
+  }
 }

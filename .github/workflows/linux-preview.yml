@@ -7,6 +7,7 @@ on:
       - 'scripts/*linux*'
       - 'scripts/flatpak-lifecycle.cjs'
       - 'scripts/updater-smoke.cjs'
+      - 'scripts/windows-progress-smoke.cjs'
       - '.github/workflows/linux-preview.yml'
   workflow_dispatch:
     inputs:
@@ -146,6 +147,17 @@ jobs:
           $env:ELECTRON_RUN_AS_NODE = '1'
           $exe = Join-Path $destination 'AppSet.exe'
           $source = Join-Path $destination 'resources/app.asar/src'
+          Add-Type -AssemblyName System.Drawing
+          $icon = [System.Drawing.Icon]::ExtractAssociatedIcon($exe).ToBitmap()
+          $purple = 0
+          for ($x = 0; $x -lt $icon.Width; $x++) {
+            for ($y = 0; $y -lt $icon.Height; $y++) {
+              $pixel = $icon.GetPixel($x, $y)
+              if ($pixel.A -gt 128 -and $pixel.R -gt 70 -and $pixel.B -gt ($pixel.R + 20) -and $pixel.R -gt ($pixel.G + 5)) { $purple++ }
+            }
+          }
+          if ($purple -lt 12) { throw 'The installed executable did not contain the purple AppSet icon.' }
+          Write-Host 'Verified the AppSet icon in the installed Windows executable.'
           $script = Join-Path $env:GITHUB_WORKSPACE 'scripts/desktop-prerequisites.cjs'
           $stdout = Join-Path $env:RUNNER_TEMP 'appset-prerequisites.out'
           $stderr = Join-Path $env:RUNNER_TEMP 'appset-prerequisites.err'
@@ -171,6 +183,17 @@ jobs:
           } until ($relaunched.Count -or (Get-Date) -gt $deadline)
           if (!$relaunched.Count) { throw 'AppSet did not restart after the update.' }
           $relaunched | Stop-Process -Force
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          $progressScript = Join-Path $env:GITHUB_WORKSPACE 'scripts/windows-progress-smoke.cjs'
+          $downloadDir = Join-Path $env:RUNNER_TEMP 'AppSetProgressTest'
+          New-Item -ItemType Directory -Path $downloadDir -Force | Out-Null
+          $progress = Start-Process $exe -ArgumentList ('"{0}" "{1}" "{2}"' -f $progressScript,$source,$downloadDir) -PassThru `
+            -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          if (!$progress.WaitForExit(120000)) { throw 'The WinGet download progress test timed out.' }
+          Get-Content $stdout,$stderr
+          if ($progress.ExitCode -ne 0 -or !(Select-String -Path $stdout -SimpleMatch 'WinGet reported')) {
+            throw 'The packaged AppSet did not capture WinGet download progress.'
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: AppSet-Desktop-${{ matrix.runner }}

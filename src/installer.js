@@ -5,6 +5,8 @@ const { homedir } = require('node:os');
 const { catalog } = require('./catalog-service');
 const { validateIds } = require('./profiles');
 const { scanFlatpak, flatpakArgs, verifyFlatpakInstall } = require('./flatpak');
+const { createInstallProgress } = require('./install-progress');
+const { windowsTerminal, linuxTerminal } = require('./install-terminal');
 
 const platform = { darwin: 'mac', win32: 'windows', linux: 'linux' }[process.platform];
 const managerNames = { mac: 'Homebrew', windows: 'WinGet', linux: 'Flatpak' };
@@ -15,12 +17,17 @@ const macBrew = {
 const noWindowsMatch = 0x8A150014;
 const noWindowsUpgrade = 0x8A15002B;
 
-function runCommand(file, args, { onOutput, timeout, signal, outputLimit = 8192 } = {}) {
+function runCommand(file, args, { onOutput, timeout, signal, terminal, outputLimit = 8192 } = {}) {
+  if (terminal && platform === 'windows' && !timeout && !signal) {
+    const result = windowsTerminal(file, args, onOutput, outputLimit);
+    if (result) return result;
+  }
+  const console = terminal && platform === 'linux' ? linuxTerminal(file, args) : null;
   return new Promise(resolve => {
     const architecture = platform === 'mac' && macBrew[file];
     // An Intel build running through Rosetta must still launch Apple Silicon Homebrew natively.
-    const executable = architecture ? '/usr/bin/arch' : file;
-    const commandArgs = architecture ? [architecture, file, ...args] : args;
+    const executable = console?.file || (architecture ? '/usr/bin/arch' : file);
+    const commandArgs = console?.args || (architecture ? [architecture, file, ...args] : args);
     const child = spawn(executable, commandArgs, {
       cwd: path.dirname(file),
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -28,7 +35,7 @@ function runCommand(file, args, { onOutput, timeout, signal, outputLimit = 8192 
       detached: Boolean(architecture && (timeout || signal)),
       env: process.platform === 'darwin'
         ? { ...process.env, PATH: `${path.dirname(file)}:/usr/bin:/bin:/usr/sbin:/sbin`, HOMEBREW_NO_AUTO_UPDATE: '1', NONINTERACTIVE: '1' }
-        : process.env
+        : console?.env || process.env
     });
     let error;
     let stdout = '';
@@ -314,8 +321,10 @@ async function runBatch(operation, ids, target, { invoke, scan, emit, trash, upd
         if (nextDownload < downloadable.length) startDownload(downloadable[nextDownload++]);
         if (result.code !== 0) { send('failed', explainFailure(result)); continue; }
       }
+      let monitor;
       const onOutput = chunk => {
         const text = target === 'linux' ? chunk.replace(/(?:lseek error in child setup)+/g, '') : chunk;
+        if (monitor) { monitor.output(text); return; }
         const output = cleanOutput(text).slice(-1500);
         if (output) emit({ id, output });
       };
@@ -345,15 +354,19 @@ async function runBatch(operation, ids, target, { invoke, scan, emit, trash, upd
         args = [verb, '--id', app.windows, '--exact', ...windowsOptions, '--silent'];
         if (operation === 'install') args.push('--no-upgrade');
       }
-      send({ install: 'installing', update: 'updating', remove: 'removing' }[operation]);
-      const result = await invoke(args, { onOutput });
+      const terminal = operation !== 'remove' && (target === 'windows' || target === 'linux');
+      if (terminal) monitor = createInstallProgress(target, operation, update => emit({ id, ...update }));
+      else send({ install: 'installing', update: 'updating', remove: 'removing' }[operation]);
+      let result;
+      try { result = await invoke(args, { onOutput, terminal }); }
+      finally { monitor?.finish(); }
       if (result.code === 0) {
         if (target === 'linux') {
           if (operation === 'install' && !await verifyFlatpakInstall(invoke, app.linux, installRef)) {
             send('failed', 'Flatpak finished, but AppSet could not confirm the app is installed.');
             continue;
           }
-          if (result.stderr?.includes('lseek error in child setup')) {
+          if ((result.stderr?.includes('lseek error in child setup') || result.stdout?.includes('lseek error in child setup'))) {
             emit({ id, output: 'Flatpak reported a seek warning and completed the operation.' });
           }
           const packageId = record?.ref?.split('/')[1] || app.linux;

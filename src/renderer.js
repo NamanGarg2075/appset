@@ -11,7 +11,7 @@ const views = [
 const categoryColors = ['blue', 'green', 'violet', 'orange', 'gold', 'slate'];
 const operations = { install: 'Install', update: 'Update', remove: 'Uninstall' };
 const states = {
-  queued: 'Queued', downloading: 'Downloading', ready: 'Download ready', installing: 'Installing',
+  queued: 'Queued', preparing: 'Preparing', downloading: 'Downloading', ready: 'Download ready', installing: 'Installing',
   updating: 'Updating', removing: 'Uninstalling', installed: 'Installed', updated: 'Updated', removed: 'Uninstalled',
   present: 'Already installed', skipped: 'Skipped', failed: 'Failed'
 };
@@ -309,14 +309,31 @@ function summarize() {
     failures ? `${failures} failed` : '', active ? `${active} downloading` : ''
   ].filter(Boolean).join(' · ');
   $('queue-progress').max = entries.length || 1;
-  $('queue-progress').value = complete.length;
+  if (config.platform !== 'mac' && busy && complete.length < entries.length &&
+      entries.some(entry => ['preparing', 'downloading', 'installing', 'updating', 'removing'].includes(entry.state))) {
+    $('queue-progress').removeAttribute('value');
+  } else {
+    $('queue-progress').value = complete.length;
+  }
   $('retry').hidden = !failures || busy;
   $('retry').textContent = `Retry ${failures || ''} Failed`;
   $('dismiss').disabled = busy;
 }
+function transferLabel({ phase, bytes, total, percent, component, components, elapsed }) {
+  const scale = config.platform === 'linux' ? 1000 : 1024;
+  const duration = elapsed < 60 ? `${elapsed}s` : `${Math.floor(elapsed / 60)}m ${elapsed % 60}s`;
+  const formatSize = value => value < scale * scale ? `${(value / scale).toFixed(1)} KB`
+    : `${(value / scale ** 2).toFixed(1)} MB`;
+  const sizes = bytes !== undefined && total > 0 ? `${formatSize(bytes)} of ${formatSize(total)}`
+    : bytes !== undefined ? `${formatSize(bytes)} received` : '';
+  const amount = phase === 'downloading' ? sizes || (percent !== undefined ? percent + '%' : '') : '';
+  return [states[phase], amount, components > 1 && component ? `Part ${component}/${components}` : '', duration]
+    .filter(Boolean).join(' · ');
+}
 function showProgress(update) {
   const entry = updates.get(update.id);
   if (!entry) return;
+  if (update.transfer && !finishedStates.has(entry.state)) entry.label.textContent = transferLabel(update.transfer);
   if (update.bytes !== undefined && entry.state === 'downloading') {
     const elapsed = update.elapsed < 60 ? `${update.elapsed}s` : `${Math.floor(update.elapsed / 60)}m ${update.elapsed % 60}s`;
     const size = `${(update.bytes / 1048576).toFixed(1)} MB`;

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, clipboard, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, shell } = require('electron');
 const { open, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -47,6 +47,7 @@ function createWindow() {
     backgroundColor: '#f4f5f7',
     ...(platform === 'mac' ? { titleBarStyle: 'hiddenInset', vibrancy: 'sidebar' } : {}),
     title: 'AppSet',
+    ...(platform !== 'mac' && { icon: nativeImage.createFromPath(path.join(__dirname, 'icon.png')) }),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, sandbox: true, nodeIntegration: false
@@ -224,6 +225,8 @@ handle('appset:batch', async (operation, ids) => {
     running = false;
   }
 });
+
+if (platform === 'windows') app.setAppUserModelId('org.appset.desktop');
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
