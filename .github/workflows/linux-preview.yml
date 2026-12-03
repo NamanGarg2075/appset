@@ -1,15 +1,34 @@
-name: Linux and installer-size preview
+name: Linux packages
 on:
-  push:
-    branches: [linux-flatpak]
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'package*.json'
+      - 'scripts/*linux*'
+      - 'scripts/flatpak-lifecycle.cjs'
+      - '.github/workflows/linux-preview.yml'
   workflow_dispatch:
+    inputs:
+      stage_release_assets:
+        description: Stage the tested Linux packages on the existing v1.0.0 release
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   linux-package:
-    runs-on: ubuntu-24.04
+    name: Build Linux packages (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,10 +38,12 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y rpm
       - run: npm ci
       - run: npm test
-      - run: npm run dist:linux
+      - run: npm run dist:linux -- --$ARCH
+        env:
+          ARCH: ${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
         with:
-          name: AppSet-Linux-x64
+          name: AppSet-Linux-${{ matrix.arch }}
           path: |
             dist/*.deb
             dist/*.rpm
@@ -30,57 +51,69 @@ jobs:
 
   linux-test:
     needs: linux-package
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.arch.runner }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - distro: Ubuntu 24.04
+        arch:
+          - name: x64
+            runner: ubuntu-24.04
+          - name: arm64
+            runner: ubuntu-24.04-arm
+        distro:
+          - name: Ubuntu 24.04
             image: ubuntu:24.04
             format: deb
-          - distro: Fedora 44
+          - name: Ubuntu 26.04
+            image: ubuntu:26.04
+            format: deb
+          - name: Fedora 44
             image: fedora:44
             format: rpm
-    name: Test ${{ matrix.distro }}
+    name: Test ${{ matrix.distro.name }} (${{ matrix.arch.name }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: AppSet-Linux-x64
+          name: AppSet-Linux-${{ matrix.arch.name }}
           path: packages
-      - name: Install the distro package and run the Flatpak lifecycle
+      - name: Install the package and run the Flatpak lifecycle
         env:
-          IMAGE: ${{ matrix.image }}
-          FORMAT: ${{ matrix.format }}
+          IMAGE: ${{ matrix.distro.image }}
+          FORMAT: ${{ matrix.distro.format }}
+          ARCH: ${{ matrix.arch.name }}
         run: |
           docker run --rm --privileged \
-            --volume "$PWD:/workspace:ro" --env FORMAT \
+            --volume "$PWD:/workspace:ro" --env FORMAT --env ARCH \
             "$IMAGE" /bin/bash /workspace/scripts/linux-package.sh
 
-  windows-size:
-    runs-on: windows-latest
+  stage-linux-assets:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.stage_release_assets }}
+    needs: linux-test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/download-artifact@v4
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run dist:win:installer -- --x64 --arm64
-      - name: Smoke-test x64 Setup and report sizes
-        shell: pwsh
+          pattern: AppSet-Linux-*
+          path: packages
+          merge-multiple: true
+      - name: Stage the four tested packages
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
         run: |
-          $packages = @(Get-ChildItem dist/AppSet-*-Setup.exe)
-          if ($packages.Count -ne 2) { throw 'Expected separate x64 and ARM64 installers.' }
-          $packages | ForEach-Object { Write-Host "$($_.Name): $($_.Length) bytes" }
-          $setup = Get-Item dist/AppSet-*-win-x64-Setup.exe
-          $destination = Join-Path $env:RUNNER_TEMP 'AppSetPreviewTest'
-          $installer = Start-Process $setup.FullName -ArgumentList '/S', "/D=$destination" -PassThru -Wait
-          if ($installer.ExitCode -ne 0 -or !(Test-Path (Join-Path $destination 'AppSet.exe'))) {
-            throw 'x64 Setup did not install AppSet.'
-          }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: AppSet-Windows-smaller-setup
-          path: dist/AppSet-*-Setup.exe
-          if-no-files-found: error
+          set -euo pipefail
+          test "$(gh release view v1.0.0 --json isDraft --jq .isDraft)" = false
+          packages=(
+            AppSet-1.0.0-linux-amd64.deb AppSet-1.0.0-linux-arm64.deb
+            AppSet-1.0.0-linux-x86_64.rpm AppSet-1.0.0-linux-aarch64.rpm
+          )
+          mkdir staged
+          for package in "${packages[@]}"; do
+            mv "$package" "staged/staged-$RUN_ID-$package"
+          done
+          gh release upload v1.0.0 staged/*

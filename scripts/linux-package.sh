@@ -14,6 +14,7 @@ dbus-daemon --system --fork
 
 exe="$(readlink -f "$(command -v appset)")"
 source="$(dirname "$exe")/resources/app.asar/src"
+test "$(ELECTRON_RUN_AS_NODE=1 "$exe" -p process.arch)" = "$ARCH"
 useradd --create-home appset-test
 runtime="$(mktemp -d)"
 chown appset-test "$runtime"

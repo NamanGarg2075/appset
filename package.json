@@ -12,7 +12,7 @@
     "dist:mac": "electron-builder --mac dmg --publish never",
     "dist:win": "electron-builder --win zip --publish never",
     "dist:win:installer": "electron-builder --win nsis --publish never",
-    "dist:linux": "electron-builder --linux deb rpm --x64 --publish never"
+    "dist:linux": "electron-builder --linux deb rpm --publish never"
   },
   "devDependencies": {
     "electron": "45.6.0",
@@ -54,6 +54,19 @@
       "icon": "src/icon.png",
       "category": "Utility",
       "maintainer": "AppSet contributors <89268060+NamanGarg2075@users.noreply.github.com>"
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0t64 | libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0t64 | libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
     }
   },
   "homepage": "https://namangarg2075.github.io/appset/"
