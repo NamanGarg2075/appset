@@ -1,0 +1,86 @@
+name: Linux and installer-size preview
+on:
+  push:
+    branches: [linux-flatpak]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y rpm
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist:linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppSet-Linux-x64
+          path: |
+            dist/*.deb
+            dist/*.rpm
+          if-no-files-found: error
+
+  linux-test:
+    needs: linux-package
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: Ubuntu 24.04
+            image: ubuntu:24.04
+            format: deb
+          - distro: Fedora 44
+            image: fedora:44
+            format: rpm
+    name: Test ${{ matrix.distro }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: AppSet-Linux-x64
+          path: packages
+      - name: Install the distro package and run the Flatpak lifecycle
+        env:
+          IMAGE: ${{ matrix.image }}
+          FORMAT: ${{ matrix.format }}
+        run: |
+          docker run --rm --privileged \
+            --volume "$PWD:/workspace:ro" --env FORMAT \
+            "$IMAGE" /bin/bash /workspace/scripts/linux-package.sh
+
+  windows-size:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:win:installer -- --x64 --arm64
+      - name: Smoke-test x64 Setup and report sizes
+        shell: pwsh
+        run: |
+          $packages = @(Get-ChildItem dist/AppSet-*-Setup.exe)
+          if ($packages.Count -ne 2) { throw 'Expected separate x64 and ARM64 installers.' }
+          $packages | ForEach-Object { Write-Host "$($_.Name): $($_.Length) bytes" }
+          $setup = Get-Item dist/AppSet-*-win-x64-Setup.exe
+          $destination = Join-Path $env:RUNNER_TEMP 'AppSetPreviewTest'
+          $installer = Start-Process $setup.FullName -ArgumentList '/S', "/D=$destination" -PassThru -Wait
+          if ($installer.ExitCode -ne 0 -or !(Test-Path (Join-Path $destination 'AppSet.exe'))) {
+            throw 'x64 Setup did not install AppSet.'
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppSet-Windows-smaller-setup
+          path: dist/AppSet-*-Setup.exe
+          if-no-files-found: error

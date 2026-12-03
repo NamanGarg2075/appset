@@ -16,7 +16,7 @@ const states = {
   present: 'Already installed', skipped: 'Skipped', failed: 'Failed'
 };
 const finishedStates = new Set(['installed', 'updated', 'removed', 'present', 'skipped', 'failed']);
-const osNames = { mac: 'macOS', windows: 'Windows' };
+const osNames = { mac: 'macOS', windows: 'Windows', linux: 'Linux' };
 
 let catalog = [];
 let config = {};
@@ -54,8 +54,8 @@ function tell(message = '', error = false) {
 function can(app, operation) {
   if (!app[config.platform]) return false;
   if (operation === 'install') return managerReady === true && !records[app.id];
-  if (operation === 'update') return managerReady === true && Boolean(records[app.id]?.latest);
-  return Boolean(records[app.id]);
+  if (operation === 'update') return (config.platform === 'linux' || managerReady === true) && Boolean(records[app.id]?.latest) && records[app.id].scope !== 'system';
+  return Boolean(records[app.id]) && records[app.id].scope !== 'system';
 }
 function matches(app, view) {
   if (view === 'all') return true;
@@ -103,13 +103,14 @@ function stateCell(app) {
   let variant = 'neutral';
   let detail = '';
   if (!app[config.platform]) {
-    text = app.mac ? 'macOS only' : 'Windows only';
+    text = Object.entries(osNames).filter(([target]) => app[target]).map(([, os]) => os).join(' / ') + ' only';
   } else if (record?.latest) {
     text = 'Update available';
     variant = 'amber';
   } else if (record) {
     text = 'Installed';
     variant = 'green';
+    if (record.scope === 'system') detail = 'System-wide Flatpak';
     if (record.source === 'store') detail = 'Mac App Store';
     if (record.source === 'direct') detail = 'Vendor-managed updates';
   } else if (scanning) {
@@ -199,7 +200,7 @@ function render() {
   }
   $('machine-os').textContent = `${osNames[config.platform] || 'Unsupported system'} · AppSet ${config.version || '1.0.0'}`;
   $('machine-status').textContent = scanning ? 'Checking installed apps…' :
-    !config.manager ? '' : managerReady ? `${config.manager} ready` : `${config.manager} required for downloads`;
+    !config.manager ? '' : managerReady ? `${config.manager} ready` : config.platform === 'linux' ? 'Set up Flatpak and user Flathub' : `${config.manager} required for downloads`;
   $('machine-dot').className = `dot ${managerReady ? 'green' : scanning ? 'neutral' : 'amber'}`;
   $('machine-os').title = catalogSource === 'github' ? 'Catalog synced from GitHub' : 'Using the offline catalog';
   $('help').hidden = !config.manager || managerReady !== false;

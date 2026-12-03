@@ -10,7 +10,8 @@
       "summary": "Web browser",
       "windows": "Mozilla.Firefox",
       "mac": "firefox",
-      "macBundle": "Firefox.app"
+      "macBundle": "Firefox.app",
+      "linux": "org.mozilla.firefox"
     },
     {
       "id": "chrome",
@@ -21,7 +22,8 @@
       "summary": "Web browser",
       "windows": "Google.Chrome",
       "mac": "google-chrome",
-      "macBundle": "Google Chrome.app"
+      "macBundle": "Google Chrome.app",
+      "linux": "com.google.Chrome"
     },
     {
       "id": "brave",
@@ -32,7 +34,8 @@
       "summary": "Privacy-focused browser",
       "windows": "Brave.Brave",
       "mac": "brave-browser",
-      "macBundle": "Brave Browser.app"
+      "macBundle": "Brave Browser.app",
+      "linux": "com.brave.Browser"
     },
     {
       "id": "vivaldi",
@@ -43,7 +46,8 @@
       "summary": "Customizable browser",
       "windows": "Vivaldi.Vivaldi",
       "mac": "vivaldi",
-      "macBundle": "Vivaldi.app"
+      "macBundle": "Vivaldi.app",
+      "linux": "com.vivaldi.Vivaldi"
     },
     {
       "id": "slack",
@@ -54,7 +58,8 @@
       "summary": "Team messaging",
       "windows": "SlackTechnologies.Slack",
       "mac": "slack",
-      "macBundle": "Slack.app"
+      "macBundle": "Slack.app",
+      "linux": "com.slack.Slack"
     },
     {
       "id": "discord",
@@ -65,7 +70,8 @@
       "summary": "Voice and text chat",
       "windows": "Discord.Discord",
       "mac": "discord",
-      "macBundle": "Discord.app"
+      "macBundle": "Discord.app",
+      "linux": "com.discordapp.Discord"
     },
     {
       "id": "signal",
@@ -76,7 +82,8 @@
       "summary": "Private messaging",
       "windows": "OpenWhisperSystems.Signal",
       "mac": "signal",
-      "macBundle": "Signal.app"
+      "macBundle": "Signal.app",
+      "linux": "org.signal.Signal"
     },
     {
       "id": "telegram",
@@ -90,7 +97,8 @@
       "macBundle": "Telegram Desktop.app",
       "macBundleAliases": {
         "Telegram.app": "ru.keepcoder.Telegram"
-      }
+      },
+      "linux": "org.telegram.desktop"
     },
     {
       "id": "vscode",
@@ -101,7 +109,8 @@
       "summary": "Code editor",
       "windows": "Microsoft.VisualStudioCode",
       "mac": "visual-studio-code",
-      "macBundle": "Visual Studio Code.app"
+      "macBundle": "Visual Studio Code.app",
+      "linux": "com.visualstudio.code"
     },
     {
       "id": "github",
@@ -123,7 +132,8 @@
       "summary": "Text and code editor",
       "windows": "SublimeHQ.SublimeText.4",
       "mac": "sublime-text",
-      "macBundle": "Sublime Text.app"
+      "macBundle": "Sublime Text.app",
+      "linux": "com.sublimetext.three"
     },
     {
       "id": "zed",
@@ -134,7 +144,8 @@
       "summary": "Code editor",
       "windows": "ZedIndustries.Zed",
       "mac": "zed",
-      "macBundle": "Zed.app"
+      "macBundle": "Zed.app",
+      "linux": "dev.zed.Zed"
     },
     {
       "id": "vlc",
@@ -145,7 +156,8 @@
       "summary": "Video and audio player",
       "windows": "VideoLAN.VLC",
       "mac": "vlc",
-      "macBundle": "VLC.app"
+      "macBundle": "VLC.app",
+      "linux": "org.videolan.VLC"
     },
     {
       "id": "spotify",
@@ -156,7 +168,8 @@
       "summary": "Music and podcasts",
       "windows": "Spotify.Spotify",
       "mac": "spotify",
-      "macBundle": "Spotify.app"
+      "macBundle": "Spotify.app",
+      "linux": "com.spotify.Client"
     },
     {
       "id": "audacity",
@@ -167,7 +180,8 @@
       "summary": "Audio recording and editing",
       "windows": "Audacity.Audacity",
       "mac": "audacity",
-      "macBundle": "Audacity 4.app"
+      "macBundle": "Audacity 4.app",
+      "linux": "org.audacityteam.Audacity"
     },
     {
       "id": "blender",
@@ -178,7 +192,8 @@
       "summary": "3D modeling and animation",
       "windows": "BlenderFoundation.Blender",
       "mac": "blender",
-      "macBundle": "Blender.app"
+      "macBundle": "Blender.app",
+      "linux": "org.blender.Blender"
     },
     {
       "id": "obs",
@@ -189,7 +204,8 @@
       "summary": "Recording and streaming",
       "windows": "OBSProject.OBSStudio",
       "mac": "obs",
-      "macBundle": "OBS.app"
+      "macBundle": "OBS.app",
+      "linux": "com.obsproject.Studio"
     },
     {
       "id": "obsidian",
@@ -200,7 +216,8 @@
       "summary": "Linked notes and writing",
       "windows": "Obsidian.Obsidian",
       "mac": "obsidian",
-      "macBundle": "Obsidian.app"
+      "macBundle": "Obsidian.app",
+      "linux": "md.obsidian.Obsidian"
     },
     {
       "id": "notion",
@@ -222,7 +239,8 @@
       "summary": "Office and documents",
       "windows": "TheDocumentFoundation.LibreOffice",
       "mac": "libreoffice",
-      "macBundle": "LibreOffice.app"
+      "macBundle": "LibreOffice.app",
+      "linux": "org.libreoffice.LibreOffice"
     },
     {
       "id": "bitwarden",
@@ -233,7 +251,8 @@
       "summary": "Password manager",
       "windows": "Bitwarden.Bitwarden",
       "mac": "bitwarden",
-      "macBundle": "Bitwarden.app"
+      "macBundle": "Bitwarden.app",
+      "linux": "com.bitwarden.desktop"
     },
     {
       "id": "7zip",
@@ -281,7 +300,8 @@
       "category": "Utilities",
       "summary": "Password manager",
       "windows": "AgileBits.1Password",
-      "mac": "1password"
+      "mac": "1password",
+      "linux": "com.onepassword.OnePassword"
     },
     {
       "id": "gimp",
@@ -291,7 +311,8 @@
       "category": "Media",
       "summary": "Image editor",
       "windows": "GIMP.GIMP",
-      "mac": "gimp"
+      "mac": "gimp",
+      "linux": "org.gimp.GIMP"
     },
     {
       "id": "handbrake",
@@ -301,7 +322,8 @@
       "category": "Media",
       "summary": "Video transcoder",
       "windows": "HandBrake.HandBrake",
-      "mac": "handbrake-app"
+      "mac": "handbrake-app",
+      "linux": "fr.handbrake.ghb"
     },
     {
       "id": "inkscape",
@@ -311,7 +333,8 @@
       "category": "Media",
       "summary": "Vector graphics editor",
       "windows": "Inkscape.Inkscape",
-      "mac": "inkscape"
+      "mac": "inkscape",
+      "linux": "org.inkscape.Inkscape"
     },
     {
       "id": "zoom",
@@ -321,7 +344,8 @@
       "category": "Communication",
       "summary": "Video meetings and team chat",
       "windows": "Zoom.Zoom",
-      "mac": "zoom"
+      "mac": "zoom",
+      "linux": "us.zoom.Zoom"
     }
   ]
 }

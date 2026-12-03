@@ -1,5 +1,6 @@
 const { readFile, writeFile, rename, rm } = require('node:fs/promises');
 const path = require('node:path');
+const { isFlatpakId } = require('./flatpak');
 const bundled = require('./catalog.json');
 const catalog = [...bundled];
 const url = 'https://raw.githubusercontent.com/NamanGarg2075/appset/main/catalog/v1.json';
@@ -16,22 +17,27 @@ function parseCatalog(text) {
   if (version !== 1 || !Array.isArray(apps) || apps.length > 250) throw new Error('Unsupported catalog format.');
   const ids = new Set();
   return apps.map(entry => {
-    const { id, name, mark, color, category, summary, mac, windows } = entry ?? {};
+    const { id, name, mark, color, category, summary, mac, windows, linux } = entry ?? {};
     if (typeof id !== 'string' || !idPattern.test(id) || ids.has(id) || !validText(name, 100) ||
         !validText(mark, 4) || !colors.has(color) || !validText(category, 40) || !validText(summary, 150) ||
-        (!mac && !windows) ||
+        (!mac && !windows && !linux) ||
+        (linux !== undefined && !isFlatpakId(linux)) ||
         (mac !== undefined && (typeof mac !== 'string' || !caskPattern.test(mac))) ||
         (windows !== undefined && (typeof windows !== 'string' || windows.length > 160 || !wingetPattern.test(windows)))) {
       throw new Error('Invalid catalog entry.');
     }
     ids.add(id);
-    return { id, name, mark, color, category, summary, mac, windows };
+    return { id, name, mark, color, category, summary, mac, windows, linux };
   });
 }
 
 function applyCatalog(extra) {
   const merged = new Map(bundled.map(entry => [entry.id, entry]));
-  for (const entry of extra) if (!merged.has(entry.id)) merged.set(entry.id, entry);
+  for (const entry of extra) {
+    const starter = merged.get(entry.id);
+    if (!starter) merged.set(entry.id, entry);
+    else if (entry.linux && !starter.linux) merged.set(entry.id, { ...starter, linux: entry.linux });
+  }
   catalog.splice(0, catalog.length, ...merged.values());
 }
 

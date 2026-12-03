@@ -4,9 +4,10 @@ const path = require('node:path');
 const { homedir } = require('node:os');
 const { catalog } = require('./catalog-service');
 const { validateIds } = require('./profiles');
+const { scanFlatpak, flatpakArgs } = require('./flatpak');
 
-const platform = { darwin: 'mac', win32: 'windows' }[process.platform];
-const managerNames = { mac: 'Homebrew', windows: 'WinGet' };
+const platform = { darwin: 'mac', win32: 'windows', linux: 'linux' }[process.platform];
+const managerNames = { mac: 'Homebrew', windows: 'WinGet', linux: 'Flatpak' };
 const macBrew = {
   '/opt/homebrew/bin/brew': '-arm64',
   '/usr/local/bin/brew': '-x86_64'
@@ -53,10 +54,10 @@ function runCommand(file, args, { onOutput, timeout, signal, outputLimit = 8192 
       onOutput?.(chunk);
     });
     child.on('error', failure => { error = failure.message; });
-    child.on('close', (code, signal) => {
+    child.on('close', (code, exitSignal) => {
       clearTimeout(timer);
       signal?.removeEventListener('abort', stop);
-      resolve({ code, signal, error: timedOut ? 'The package manager timed out. Retry to continue.' : error, stdout, stderr });
+      resolve({ code, signal: exitSignal, error: timedOut ? 'The package manager timed out. Retry to continue.' : error, stdout, stderr });
     });
   });
 }
@@ -66,7 +67,7 @@ async function findManager() {
     path.join(process.env.LOCALAPPDATA, 'Microsoft', 'WindowsApps', 'winget.exe');
   const candidates = platform === 'mac'
     ? Object.keys(macBrew)
-    : [windowsAlias];
+    : [platform === 'linux' ? '/usr/bin/flatpak' : windowsAlias];
   for (const file of candidates.filter(Boolean)) {
     if (!path.isAbsolute(file)) continue;
     try {
@@ -160,6 +161,7 @@ function succeeded(result) {
 }
 
 async function scanLibrary(target, invoke, { locate = locateMacApplication, checkUpdates = true } = {}) {
+  if (target === 'linux') return scanFlatpak(catalog, invoke, checkUpdates, failureDetails);
   const records = {};
   const warnings = [];
   if (target === 'mac') {
@@ -294,6 +296,9 @@ async function runBatch(operation, ids, target, { invoke, scan, emit, trash, loc
   for (const { id, app, record } of tasks) {
     const send = (state, detail) => emit({ id, state, detail });
     if (!app[target]) { send('skipped', 'Unavailable on this platform.'); continue; }
+    if (target === 'linux' && operation !== 'install' && record?.scope === 'system') {
+      send('skipped', 'This Flatpak is installed system-wide.'); continue;
+    }
     if (operation === 'install' && record) { send('present'); continue; }
     if (operation === 'update' && !record?.latest) { send('skipped', 'No package manager update available.'); continue; }
     if (operation === 'remove' && !record) { send('skipped', 'The app is no longer installed.'); continue; }
@@ -321,7 +326,9 @@ async function runBatch(operation, ids, target, { invoke, scan, emit, trash, loc
       }
       if (!invoke) { send('failed', 'The package manager is unavailable.'); continue; }
       let args;
-      if (target === 'mac') {
+      if (target === 'linux') {
+        args = flatpakArgs(operation, app, record);
+      } else if (target === 'mac') {
         args = {
           install: ['install', '--cask', app.mac],
           update: ['upgrade', '--cask', '--greedy-auto-updates', app.mac],

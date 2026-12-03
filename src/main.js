@@ -10,6 +10,7 @@ const page = path.join(__dirname, 'index.html');
 const pageUrl = pathToFileURL(page).href;
 const setupUrls = {
   mac: 'https://brew.sh/',
+  linux: 'https://flathub.org/setup',
   windows: 'https://learn.microsoft.com/en-us/windows/package-manager/winget/#install-winget'
 };
 const filters = [{ name: 'AppSet setup', extensions: ['appset', 'json'] }];
@@ -61,8 +62,8 @@ handle('appset:library', async () => {
   const source = running ? 'offline' : await syncCatalog();
   const manager = platform && await findManager();
   const invoke = manager && ((args, options) => runCommand(manager, args, options));
-  const { records, warnings } = await scanLibrary(platform, invoke);
-  return { records, warnings, catalog, source, ready: Boolean(manager) };
+  const { records, warnings, ready = Boolean(manager) } = await scanLibrary(platform, invoke);
+  return { records, warnings, catalog, source, ready };
 });
 handle('appset:copy', text => {
   if (typeof text !== 'string' || text.length > 500000) throw new Error('The activity log is too large.');
@@ -134,9 +135,10 @@ handle('appset:batch', async (operation, ids) => {
     if (!manager && operation !== 'remove') return { missing: true };
     const invoke = manager && ((args, options) => runCommand(manager, args, options));
     const scan = await scanLibrary(platform, invoke, { checkUpdates: operation === 'update' });
+    if (platform === 'linux' && operation === 'install' && !scan.ready) return { missing: true };
     if (operation === 'remove') {
       if (scan.warnings.length) throw new Error(scan.warnings[0]);
-      const targets = catalog.filter(item => selection.ids.includes(item.id) && scan.records[item.id]);
+      const targets = catalog.filter(item => selection.ids.includes(item.id) && scan.records[item.id] && scan.records[item.id].scope !== 'system');
       if (!targets.length) return { canceled: true };
       const answer = await dialog.showMessageBox(window, {
         type: 'warning',
@@ -144,7 +146,7 @@ handle('appset:batch', async (operation, ids) => {
         defaultId: 0,
         cancelId: 0,
         message: `Uninstall ${targets.length === 1 ? targets[0].name : targets.length + ' apps'}?`,
-        detail: targets.map(item => item.name).join(', ') + '. Package-managed apps use their uninstaller. Other Mac apps move to the Trash.'
+        detail: targets.map(item => item.name).join(', ') + (platform === 'mac' ? '. Package-managed apps use their uninstaller. Other Mac apps move to the Trash.' : '.')
       });
       if (answer.response !== 1) return { canceled: true };
       selection.ids = targets.map(item => item.id);

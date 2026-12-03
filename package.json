@@ -1,7 +1,7 @@
 {
   "name": "appset",
   "version": "1.0.0",
-  "description": "Install, update, and uninstall desktop apps on macOS and Windows.",
+  "description": "Install, update, and uninstall desktop apps in batches on macOS, Windows, and Linux.",
   "license": "MIT",
   "author": "AppSet contributors",
   "private": true,
@@ -11,7 +11,8 @@
     "test": "node --test",
     "dist:mac": "electron-builder --mac dmg --publish never",
     "dist:win": "electron-builder --win zip --publish never",
-    "dist:win:installer": "electron-builder --win nsis --publish never"
+    "dist:win:installer": "electron-builder --win nsis --publish never",
+    "dist:linux": "electron-builder --linux deb rpm --x64 --publish never"
   },
   "devDependencies": {
     "electron": "45.6.0",
@@ -39,7 +40,21 @@
     },
     "nsis": {
       "oneClick": true,
-      "perMachine": false
+      "perMachine": false,
+      "buildUniversalInstaller": false,
+      "artifactName": "AppSet-${version}-win-${arch}-Setup.${ext}"
+    },
+    "electronLanguages": [
+      "en-US"
+    ],
+    "dmg": {
+      "format": "UDBZ"
+    },
+    "linux": {
+      "icon": "src/icon.png",
+      "category": "Utility",
+      "maintainer": "AppSet contributors <89268060+NamanGarg2075@users.noreply.github.com>"
     }
-  }
+  },
+  "homepage": "https://namangarg2075.github.io/appset/"
 }
