@@ -1,39 +1,39 @@
 {
   "schema": 1,
   "version": "1.0.0",
-  "revision": 1,
+  "revision": 2,
   "assets": {
     "mac-x64": {
-      "sha256": "2e07e1cac95f9ee652cb9778c4bbb690b9d656f5aa5668ed695acd42886a5dad",
-      "size": 113472505
+      "sha256": "dd4858149b466a2e22bbf38985d28078e2669bcb769ce0ec138c51a31927ecde",
+      "size": 113485401
     },
     "mac-arm64": {
-      "sha256": "ef366910b9944d35e42750dc42f1b0f46b67c91bd50aa1c6cccd5133b24d66f6",
-      "size": 108422785
+      "sha256": "d0ef45cc57127f3210b35a0f963d344589d5f261dcbd582454413ffec23d613f",
+      "size": 108421740
     },
     "windows-x64": {
-      "sha256": "7a8268efaee9fdabdc15821086f6684c45fdb6332bfeb06114b8665c6dddc862",
-      "size": 112623943
+      "sha256": "0a307f2925fb7f2be0aa86f7cba8be576e5887044e376c2b0d0ee82f9bd1682d",
+      "size": 113440989
     },
     "windows-arm64": {
-      "sha256": "9aead40182b9565885a8923d10995e239f88f219e0e9516e2dc7ec288556eb6a",
-      "size": 106819875
+      "sha256": "aa8eeac1781ff94c886706e30b43659a757d878cb1cafd885651fb7ee1404e84",
+      "size": 107541676
     },
     "ubuntu-x64": {
-      "sha256": "4e9fb0dc499abea7494dc12df9daae69027d63634af6237c4907b00e4e9cad0e",
-      "size": 99098140
+      "sha256": "4ea098a3d4d0c12cb55e86b64ed788ed7e687a8b82cb17ca993a7c74c13a21eb",
+      "size": 99100868
     },
     "ubuntu-arm64": {
-      "sha256": "52114e4c650d38aefe3e2ad28b6a3d1bec96bd28afaa185a0077395c43b166f1",
-      "size": 94184760
+      "sha256": "77f6c7940d268a63714b2f8fc043049a73bfa9483d346c602a6600adff8dbec8",
+      "size": 94188572
     },
     "fedora-x64": {
-      "sha256": "233df3e0fdb4763e2e7099612f07315e0e519a35d82ead727fb2cc8db54829d4",
-      "size": 88787089
+      "sha256": "502e94276d21585fe11f3b8a9539d126e81635d5ae5d22967b4e43ea79493214",
+      "size": 88796297
     },
     "fedora-arm64": {
-      "sha256": "46df33971a1e2e4e83875645a71aaba59e061a17b506c7dc4177cfe521630bb2",
-      "size": 83733169
+      "sha256": "5b16833c00a7213e3a767618c1f58283a8afa66980dd80135aa2587964f73f9e",
+      "size": 83737745
     }
   }
 }
