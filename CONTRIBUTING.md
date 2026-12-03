@@ -38,7 +38,7 @@ Dispatch from `main` for `v1.0.0` with signing enabled. After approval, the work
 
 ### Linux packages
 
-Run `npm run dist:linux` on Linux to build the x64 `.deb` and `.rpm`. Install the `.deb` on Ubuntu or the `.rpm` on Fedora, then enable Flatpak and add Flathub to the current user’s configuration:
+Run `npm run dist:linux -- --x64` or `npm run dist:linux -- --arm64` on Linux to build the corresponding `.deb` and `.rpm`. Install the `.deb` on Ubuntu or the `.rpm` on Fedora, then enable Flatpak and add Flathub to the current user’s configuration:
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -46,4 +46,4 @@ flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/fl
 
 AppSet manages per-user Flatpaks and displays recognized system-wide copies. Saved setups use the same app IDs across platforms. To add Linux support to a catalog entry, set `linux` to its verified Flathub application ID.
 
-The **Linux and installer-size preview** workflow packages AppSet, checks the Flatpak lifecycle in Ubuntu and Fedora using a fixture repository, and produces separate x64 and ARM64 Windows installers for size comparison.
+The **Linux packages** workflow builds x64 and ARM64 installers on native runners and checks the Flatpak lifecycle in Ubuntu and Fedora using a fixture repository.
