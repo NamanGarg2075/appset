@@ -116,7 +116,9 @@ async function scanFlatpak(catalog, invoke, { checkUpdates, checkAvailability },
 }
 
 function flatpakArgs(operation, app, record, installRef) {
-  const common = ['--user', '--noninteractive', '--assumeyes'];
+  // Flatpak's noninteractive mode also disables download progress.
+  const common = ['--user', '--assumeyes'];
+  if (operation === 'remove') common.push('--noninteractive');
   if (operation === 'install') return ['install', ...common, '--app', 'flathub', installRef || app.linux];
   const verb = operation === 'remove' ? 'uninstall' : 'update';
   const ref = record?.scope === 'user' &&

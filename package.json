@@ -47,7 +47,8 @@
             "package.json",
             "LICENSE",
             "lib/**/*.js",
-            "prebuilds/win32-${arch}/*.node"
+            "prebuilds/win32-${arch}/*.node",
+            "prebuilds/win32-${arch}/conpty/*"
           ]
         }
       ]

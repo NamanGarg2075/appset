@@ -8,7 +8,7 @@ function windowsTerminal(file, args, onOutput, outputLimit) {
     const pty = bundled && existsSync(bundled) ? require(bundled) : require('node-pty');
     terminal = pty.spawn(file, args, {
       name: 'xterm-256color', cols: 160, rows: 30, cwd: path.dirname(file),
-      env: process.env, useConptyDll: false
+      env: process.env, useConptyDll: true
     });
   } catch {
     // Install normally if a pseudo-terminal cannot be started.

@@ -9,9 +9,19 @@ async function main() {
   assert.ok(manager);
   const bundled = require(path.join(process.resourcesPath, 'node-pty'));
   assert.equal(typeof bundled.spawn, 'function');
+  console.log('Starting the packaged Windows pseudo-terminal.');
+  const command = path.join(process.env.SystemRoot, 'System32', 'cmd.exe');
+  const terminal = await runCommand(command, ['/d', '/c', 'echo AppSet console ready'], { terminal: true });
+  assert.equal(terminal.code, 0, terminal.stdout);
+  assert.match(terminal.stdout, /AppSet console ready/);
+  console.log('The Windows pseudo-terminal is ready. Starting the WinGet download.');
   let measured;
-  const monitor = createInstallProgress('windows', 'install', ({ transfer }) => {
-    if (transfer?.bytes > 0 && transfer?.total > 0) measured = transfer;
+  const monitor = createInstallProgress('windows', 'install', ({ transfer, output }) => {
+    if (output) console.log(output);
+    if (transfer?.bytes > 0 && transfer?.total > 0 && !measured) {
+      measured = transfer;
+      console.log(`Observed ${transfer.bytes} of ${transfer.total} bytes.`);
+    }
   });
   try {
     const result = await runCommand(manager, [

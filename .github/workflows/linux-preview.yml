@@ -189,8 +189,12 @@ jobs:
           New-Item -ItemType Directory -Path $downloadDir -Force | Out-Null
           $progress = Start-Process $exe -ArgumentList ('"{0}" "{1}" "{2}"' -f $progressScript,$source,$downloadDir) -PassThru `
             -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-          if (!$progress.WaitForExit(120000)) { throw 'The WinGet download progress test timed out.' }
+          $finished = $progress.WaitForExit(120000)
           Get-Content $stdout,$stderr
+          if (!$finished) {
+            Stop-Process -Id $progress.Id -Force
+            throw 'The WinGet download progress test timed out.'
+          }
           if ($progress.ExitCode -ne 0 -or !(Select-String -Path $stdout -SimpleMatch 'WinGet reported')) {
             throw 'The packaged AppSet did not capture WinGet download progress.'
           }
