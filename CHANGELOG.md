@@ -5,6 +5,7 @@
 - Initial public release for macOS and Windows, with Ubuntu and Fedora support via Flatpak.
 - Smaller Mac disk images and separate x64 and ARM64 Windows setup installers.
 - Prepare Homebrew, WinGet, or Flatpak with Flathub when AppSet needs it.
+- Restore Linux desktop shortcuts, verify installs, and check Flathub availability for the current architecture.
 - Install, update, and uninstall catalog apps in batches.
 - Save and open portable setup files.
 - Refresh the GitHub catalog with a local cache and bundled fallback.

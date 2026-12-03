@@ -30,7 +30,7 @@ AppSet prepares its package manager automatically. The Ubuntu and Fedora install
 
 First-time setup needs an internet connection. If it is interrupted, use **Retry Setup** in AppSet.
 
-Linux support was tested on Ubuntu 24.04, Ubuntu 26.04, and Fedora 44 on both x64 and ARM64. AppSet manages per-user Flatpaks and detects recognized system-wide installations.
+Linux support was tested on Ubuntu 24.04, Ubuntu 26.04, and Fedora 44 on both x64 and ARM64. The catalog checks which builds Flathub offers for the current architecture. In the **Installed** view, use **Open** to launch an app directly. AppSet also restores per-user desktop shortcuts when the session is missing Flatpak’s launcher directory.
 
 Release downloads use ad-hoc macOS signing and unsigned Windows binaries. Locally enforced operating-system policies may block these builds. Download hashes are available in [`SHA256SUMS.txt`](https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/SHA256SUMS.txt).
 
