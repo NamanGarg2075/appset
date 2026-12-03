@@ -60,8 +60,10 @@ async function swapMacApp(file, bundle, run) {
 
 function launchWindowsUpdate(file, start = spawn) {
   return new Promise((resolve, reject) => {
+    const env = { ...process.env };
+    delete env.ELECTRON_RUN_AS_NODE;
     const child = start(file, ['/S', '--updated', '--force-run'], {
-      cwd: path.dirname(file), detached: true, stdio: 'ignore'
+      cwd: path.dirname(file), detached: true, stdio: 'ignore', env
     });
     child.once('error', reject);
     child.once('spawn', () => { child.unref(); resolve('handoff'); });
