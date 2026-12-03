@@ -5,7 +5,7 @@ if [[ "$FORMAT" == deb ]]; then
   apt-get update
   DEBIAN_FRONTEND=noninteractive apt-get install -y flatpak dbus dbus-x11 xvfb xauth /workspace/packages/*.deb
 else
-  dnf -y install flatpak dbus-daemon dbus-x11 xorg-x11-server-Xvfb xorg-x11-xauth /workspace/packages/*.rpm
+  dnf -y --setopt=timeout=20 --setopt=retries=3 install flatpak dbus-daemon dbus-x11 xorg-x11-server-Xvfb xorg-x11-xauth /workspace/packages/*.rpm
 fi
 
 # Containers do not start the system D-Bus service during package installation.

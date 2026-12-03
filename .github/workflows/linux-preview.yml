@@ -78,6 +78,7 @@ jobs:
           name: AppSet-Linux-${{ matrix.arch.name }}
           path: packages
       - name: Install the package and run the Flatpak lifecycle
+        timeout-minutes: 7
         env:
           IMAGE: ${{ matrix.distro.image }}
           FORMAT: ${{ matrix.distro.format }}
