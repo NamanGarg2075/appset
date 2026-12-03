@@ -7,6 +7,7 @@ const os = require('node:os');
 const source = process.argv[2];
 const { platform, findManager, runCommand, runBatch, scanLibrary } = require(path.join(source, 'installer.js'));
 const { readProfile, writeProfile } = require(path.join(source, 'profiles.js'));
+const { createPrerequisiteSetup } = require(path.join(source, 'prerequisites.js'));
 
 const work = mkdtempSync(path.join(os.tmpdir(), 'appset-flatpak-'));
 const repo = path.join(work, 'repo');
@@ -56,6 +57,17 @@ async function main() {
   }
 
   assert.equal((await inventory(false)).ready, false);
+  const messages = [];
+  const prepare = createPrerequisiteSetup({
+    platform, findManager, run: runCommand, isBusy: () => false, notify: message => messages.push(message)
+  });
+  assert.deepEqual(await prepare(), { manager });
+  assert.equal((await inventory(false)).ready, true);
+  assert.equal(command('remotes', '--user', '--columns=url'), 'https://dl.flathub.org/repo/');
+  assert.equal(messages.filter(Boolean).length, 1);
+  assert.deepEqual(await prepare(true), { manager });
+  assert.equal(messages.filter(Boolean).length, 1);
+  command('remote-delete', '--user', 'flathub');
   exportRuntime();
   exportApp('1.0');
   // The fixture repo is private to this test user. The app itself uses the configured Flathub remote.
@@ -81,6 +93,6 @@ async function main() {
 
   await batch('remove', ['vlc'], [['vlc', 'removed']]);
   assert.equal((await inventory(false)).records.vlc, undefined);
-  console.log('Saved setup, Flatpak installation, duplicate skip, update detection, update, and uninstall verified.');
+  console.log('Automatic Flathub setup, saved setup, Flatpak installation, duplicate skip, update detection, update, and uninstall verified.');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

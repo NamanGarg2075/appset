@@ -5,18 +5,18 @@ const { pathToFileURL } = require('node:url');
 const { catalog, createCatalogSync } = require('./catalog-service');
 const { maxFileSize, readProfile, writeProfile, validateIds } = require('./profiles');
 const { platform, managerNames, runCommand, findManager, scanLibrary, runBatch } = require('./installer');
+const { createPrerequisiteSetup } = require('./prerequisites');
 
 const page = path.join(__dirname, 'index.html');
 const pageUrl = pathToFileURL(page).href;
-const setupUrls = {
-  mac: 'https://brew.sh/',
-  linux: 'https://flathub.org/setup',
-  windows: 'https://learn.microsoft.com/en-us/windows/package-manager/winget/#install-winget'
-};
 const filters = [{ name: 'AppSet setup', extensions: ['appset', 'json'] }];
 let window;
 let running = false;
 const syncCatalog = createCatalogSync(app.getPath('userData'));
+const prepareManager = createPrerequisiteSetup({
+  platform, findManager, run: runCommand, isBusy: () => running,
+  notify: message => window?.webContents.send('appset:setup-progress', message)
+});
 
 function createWindow() {
   window = new BrowserWindow({
@@ -58,32 +58,18 @@ function handle(channel, callback) {
 }
 
 handle('appset:config', () => ({ catalog, platform, manager: managerNames[platform], version: app.getVersion() }));
-handle('appset:library', async () => {
-  const source = running ? 'offline' : await syncCatalog();
-  const manager = platform && await findManager();
+handle('appset:library', async retrySetup => {
+  const [source, { manager, error: setupError }] = await Promise.all([
+    running ? 'offline' : syncCatalog(), prepareManager(retrySetup === true)
+  ]);
   const invoke = manager && ((args, options) => runCommand(manager, args, options));
   const { records, warnings, ready = Boolean(manager) } = await scanLibrary(platform, invoke);
-  return { records, warnings, catalog, source, ready };
+  return { records, warnings, catalog, source, ready, setupError: ready ? undefined : setupError };
 });
 handle('appset:copy', text => {
   if (typeof text !== 'string' || text.length > 500000) throw new Error('The activity log is too large.');
   clipboard.writeText(text);
 });
-handle('appset:help', async () => {
-  const url = setupUrls[platform];
-  if (!url) return;
-  if (platform !== 'linux') return shell.openExternal(url);
-  const command = 'flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo';
-  const { response } = await dialog.showMessageBox(window, {
-    message: 'Set up Flatpak and Flathub',
-    detail: `Install Flatpak using the guide for your distribution, then run this command in the terminal to enable Flathub for your user account.\n\n${command}\n\nReturn to AppSet and click Refresh.`,
-    buttons: ['Open Setup Guide', 'Copy Command', 'Close'],
-    cancelId: 2
-  });
-  if (response === 0) await shell.openExternal(url);
-  if (response === 1) clipboard.writeText(command);
-});
-
 handle('appset:open', async () => {
   if (running) return null;
   const result = await dialog.showOpenDialog(window, { properties: ['openFile'], filters });

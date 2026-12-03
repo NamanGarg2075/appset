@@ -1,4 +1,6 @@
 const flatpakId = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)(?:\.[A-Za-z_][A-Za-z0-9_-]*)+$/;
+const remoteList = ['remotes', '--user', '--columns=name,options'];
+const flathubRepo = 'https://dl.flathub.org/repo/flathub.flatpakrepo';
 const queryOptions = { timeout: 35000, outputLimit: 1024 * 1024 };
 
 function isFlatpakId(value) {
@@ -16,6 +18,26 @@ function rows(output) {
   return output.split(/\r?\n/).map(line => line.split('\t'));
 }
 
+function flathubOptions(output) {
+  const remote = rows(output).find(([name]) => name === 'flathub');
+  return remote ? (remote[1] || '').split(',') : null;
+}
+
+async function prepareFlathub(invoke, onSetup) {
+  const remotes = await invoke(remoteList, queryOptions);
+  if (remotes.code !== 0) throw new Error('AppSet could not read your Flatpak repositories.');
+  const options = flathubOptions(remotes.stdout);
+  if (options?.includes('disabled')) throw new Error('Flathub is disabled for this account.');
+  if (options) return;
+  onSetup();
+  const result = await invoke(['remote-add', '--user', '--if-not-exists', '--noninteractive', 'flathub', flathubRepo],
+    { timeout: 120000 });
+  if (result.code !== 0) {
+    const message = result.error || result.stderr?.trim();
+    throw new Error('AppSet could not enable Flathub.' + (message ? ' ' + message : ' Check your connection and try again.'));
+  }
+}
+
 async function scanFlatpak(catalog, invoke, checkUpdates, failureDetails) {
   const records = {};
   const warnings = [];
@@ -25,7 +47,7 @@ async function scanFlatpak(catalog, invoke, checkUpdates, failureDetails) {
   const [system, user, remotes] = await Promise.all([
     invoke(['list', '--system', '--app', '--columns=application,version,ref'], queryOptions),
     invoke(['list', '--user', '--app', '--columns=application,version,ref'], queryOptions),
-    invoke(['remotes', '--user', '--columns=name,options'], queryOptions)
+    invoke(remoteList, queryOptions)
   ]);
   for (const [scope, result] of [['system', system], ['user', user]]) {
     if (result.code !== 0) {
@@ -41,8 +63,8 @@ async function scanFlatpak(catalog, invoke, checkUpdates, failureDetails) {
       records[app] = { source: 'flatpak', scope, ref: reference, version: version || '' };
     }
   }
-  const ready = remotes.code === 0 && rows(remotes.stdout)
-    .some(([name, options]) => name === 'flathub' && !options?.split(',').includes('disabled'));
+  const options = remotes.code === 0 && flathubOptions(remotes.stdout);
+  const ready = Boolean(options && !options.includes('disabled'));
 
   const installedByRef = new Map(Object.values(records)
     .filter(record => record.scope === 'user').map(record => [record.ref, record]));
@@ -68,4 +90,4 @@ function flatpakArgs(operation, app, record) {
   return [verb, ...common, ref];
 }
 
-module.exports = { isFlatpakId, scanFlatpak, flatpakArgs };
+module.exports = { isFlatpakId, scanFlatpak, flatpakArgs, prepareFlathub };

@@ -9,8 +9,12 @@ on:
       - '.github/workflows/linux-preview.yml'
   workflow_dispatch:
     inputs:
+      desktop_builds:
+        description: Build and test the Mac and Windows installers too
+        type: boolean
+        default: false
       stage_release_assets:
-        description: Stage the tested Linux packages on the existing v1.0.0 release
+        description: Stage the tested installers on the existing v1.0.0 release
         type: boolean
         default: false
 
@@ -88,24 +92,86 @@ jobs:
             --volume "$PWD:/workspace:ro" --env FORMAT --env ARCH \
             "$IMAGE" /bin/bash /workspace/scripts/linux-package.sh
 
-  stage-linux-assets:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.stage_release_assets }}
-    needs: linux-test
+  desktop-package:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.desktop_builds }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+            bundle: mac-arm64
+          - runner: macos-15-intel
+            arch: x64
+            bundle: mac
+          - runner: windows-latest
+            arch: x64
+          - runner: windows-11-arm
+            arch: arm64
+    name: Package and test (${{ matrix.runner }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Package macOS and check existing Homebrew
+        if: runner.os == 'macOS'
+        env:
+          ARCH: ${{ matrix.arch }}
+          BUNDLE: ${{ matrix.bundle }}
+        run: |
+          npm run dist:mac -- --"$ARCH"
+          hdiutil verify dist/*.dmg
+          resources="$PWD/dist/$BUNDLE/AppSet.app/Contents/Resources/app.asar/src"
+          ELECTRON_RUN_AS_NODE=1 "$PWD/dist/$BUNDLE/AppSet.app/Contents/MacOS/AppSet" scripts/desktop-prerequisites.cjs "$resources"
+      - name: Install AppSet and verify WinGet readiness
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          npm run dist:win:installer -- --$env:ARCH
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $setup = Get-Item "dist/AppSet-1.0.0-win-$env:ARCH-Setup.exe"
+          $destination = Join-Path $env:RUNNER_TEMP 'AppSetPreviewTest'
+          $installer = Start-Process $setup.FullName -ArgumentList '/S', "/D=$destination" -PassThru -Wait
+          if ($installer.ExitCode -ne 0) { throw 'Setup did not install AppSet.' }
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          $exe = Join-Path $destination 'AppSet.exe'
+          $source = Join-Path $destination 'resources/app.asar/src'
+          & $exe scripts/desktop-prerequisites.cjs $source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppSet-Desktop-${{ matrix.runner }}
+          path: |
+            dist/*.dmg
+            dist/*-Setup.exe
+          if-no-files-found: error
+
+  stage-release-assets:
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.stage_release_assets && needs.linux-test.result == 'success' && (!inputs.desktop_builds || needs.desktop-package.result == 'success') }}
+    needs: [linux-test, desktop-package]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: AppSet-Linux-*
+          pattern: AppSet-*
           path: packages
           merge-multiple: true
-      - name: Stage the four tested packages
+      - name: Stage the tested installers
         working-directory: packages
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
+          DESKTOP: ${{ inputs.desktop_builds }}
         run: |
           set -euo pipefail
           test "$(gh release view v1.0.0 --json isDraft --jq .isDraft)" = false
@@ -113,6 +179,12 @@ jobs:
             AppSet-1.0.0-linux-amd64.deb AppSet-1.0.0-linux-arm64.deb
             AppSet-1.0.0-linux-x86_64.rpm AppSet-1.0.0-linux-aarch64.rpm
           )
+          if [[ "$DESKTOP" == true ]]; then
+            packages+=(
+              AppSet-1.0.0-mac-arm64.dmg AppSet-1.0.0-mac-x64.dmg
+              AppSet-1.0.0-win-arm64-Setup.exe AppSet-1.0.0-win-x64-Setup.exe
+            )
+          fi
           mkdir staged
           for package in "${packages[@]}"; do
             mv "$package" "staged/staged-$RUN_ID-$package"

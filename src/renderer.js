@@ -25,6 +25,7 @@ let catalogSource;
 let previousSelection;
 let selection = new Set();
 let managerReady = null;
+let setupProgress = '';
 let activeView = 'all';
 let busy = false;
 let scanning = false;
@@ -199,21 +200,23 @@ function render() {
     $(operation).textContent = `${operations[operation]}${count ? ' ' + count : ''}`;
   }
   $('machine-os').textContent = `${osNames[config.platform] || 'Unsupported system'} · AppSet ${config.version || '1.0.0'}`;
-  $('machine-status').textContent = scanning ? 'Checking installed apps…' :
-    !config.manager ? '' : managerReady ? `${config.manager} ready` : config.platform === 'linux' ? 'Set up Flatpak and user Flathub' : `${config.manager} required for downloads`;
+  $('machine-status').textContent = setupProgress || (scanning ? 'Checking installed apps…' :
+    !config.manager ? '' : managerReady ? `${config.manager} ready` : `${config.manager} setup needs attention`);
   $('machine-dot').className = `dot ${managerReady ? 'green' : scanning ? 'neutral' : 'amber'}`;
   $('machine-os').title = catalogSource === 'github' ? 'Catalog synced from GitHub' : 'Using the offline catalog';
-  $('help').hidden = !config.manager || managerReady !== false;
+  $('retry-setup').hidden = !config.manager || managerReady !== false || scanning;
+  $('retry-setup').disabled = busy || dialogOpen;
 }
 function selectedFor(operation) {
   return catalog.filter(app => selection.has(app.id) && can(app, operation)).map(app => app.id);
 }
 
-async function refresh() {
+async function refresh(retrySetup = false) {
+  if (scanning) return;
   scanning = true;
   render();
   try {
-    const current = await ui.library();
+    const current = await ui.library(retrySetup);
     if (current.catalog) {
       catalog = current.catalog.slice().sort((a, b) => a.name.localeCompare(b.name));
       const ids = new Set(catalog.map(app => app.id));
@@ -225,7 +228,8 @@ async function refresh() {
     catalogSource = current.source;
     records = current.records;
     managerReady = current.ready;
-    if (current.warnings.length) tell(current.warnings[0], true);
+    if (current.setupError) tell(current.setupError, true);
+    else if (current.warnings.length) tell(current.warnings[0], true);
   } catch (error) {
     tell(error.message, true);
   } finally {
@@ -308,7 +312,7 @@ async function run(operation, ids) {
     if (result.canceled || result.missing) {
       $('queue').hidden = true;
       updates = new Map();
-      if (result.missing) tell(`Set up ${config.manager} before trying again.`, true);
+      if (result.missing) tell(`AppSet could not reach ${config.manager}. Use Retry Setup to reconnect.`, true);
     } else {
       $('queue').hidden = false;
       // The main process rechecks removals before confirmation and may omit already absent apps.
@@ -349,7 +353,7 @@ async function start() {
   } catch {}
   $('search').addEventListener('input', render);
   $('refresh').addEventListener('click', () => { tell(); refresh(); });
-  $('help').addEventListener('click', () => ui.help().catch(error => tell(error.message, true)));
+  $('retry-setup').addEventListener('click', () => { tell(); refresh(true); });
   $('select-visible').addEventListener('change', event => {
     changeSelection(() => matching.forEach(app => event.target.checked ? selection.add(app.id) : selection.delete(app.id)));
   });
@@ -375,6 +379,7 @@ async function start() {
     const log = [...updates.values()].map(entry => `${entry.app.name} · ${states[entry.state]}\n${entry.log}`).join('\n\n');
     try { await ui.copy(log); tell('Activity log copied.'); } catch (error) { tell(error.message, true); }
   });
+  ui.onSetupProgress(message => { setupProgress = message; render(); });
   ui.onProgress(showProgress);
   ui.onCloseBlocked(() => tell('Let the current operation finish before quitting AppSet.'));
   await refresh();

@@ -3,9 +3,13 @@ set -euo pipefail
 
 if [[ "$FORMAT" == deb ]]; then
   apt-get update
-  DEBIAN_FRONTEND=noninteractive apt-get install -y flatpak dbus dbus-x11 xvfb xauth /workspace/packages/*.deb
+  DEBIAN_FRONTEND=noninteractive apt-get install -y /workspace/packages/*.deb
+  command -v flatpak
+  DEBIAN_FRONTEND=noninteractive apt-get install -y dbus dbus-x11
 else
-  dnf -y --setopt=timeout=20 --setopt=retries=3 install flatpak dbus-daemon dbus-x11 xorg-x11-server-Xvfb xorg-x11-xauth /workspace/packages/*.rpm
+  dnf -y --setopt=timeout=20 --setopt=retries=3 install /workspace/packages/*.rpm
+  command -v flatpak
+  dnf -y --setopt=timeout=20 --setopt=retries=3 install dbus-daemon dbus-x11
 fi
 
 # Containers do not start the system D-Bus service during package installation.
