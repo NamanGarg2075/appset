@@ -133,7 +133,7 @@
       "windows": "SublimeHQ.SublimeText.4",
       "mac": "sublime-text",
       "macBundle": "Sublime Text.app",
-      "linux": "com.sublimetext.three"
+      "linux": "com.sublimehq.SublimeText"
     },
     {
       "id": "zed",

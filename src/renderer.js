@@ -21,6 +21,7 @@ const osNames = { mac: 'macOS', windows: 'Windows', linux: 'Linux' };
 let catalog = [];
 let config = {};
 let records = {};
+let availability;
 let catalogSource;
 let previousSelection;
 let selection = new Set();
@@ -52,9 +53,12 @@ function tell(message = '', error = false) {
   notice.classList.toggle('error', error);
   notice.textContent = message;
 }
+function unavailable(app) {
+  return config.platform === 'linux' && availability && !availability.refs[app.id] && !records[app.id];
+}
 function can(app, operation) {
   if (!app[config.platform]) return false;
-  if (operation === 'install') return managerReady === true && !records[app.id];
+  if (operation === 'install') return managerReady === true && !records[app.id] && !unavailable(app);
   if (operation === 'update') return (config.platform === 'linux' || managerReady === true) && Boolean(records[app.id]?.latest) && records[app.id].scope !== 'system';
   return Boolean(records[app.id]) && records[app.id].scope !== 'system';
 }
@@ -114,10 +118,14 @@ function stateCell(app) {
     if (record.scope === 'system') detail = 'System-wide Flatpak';
     if (record.source === 'store') detail = 'Mac App Store';
     if (record.source === 'direct') detail = 'Vendor-managed updates';
+  } else if (unavailable(app)) {
+    const arch = { aarch64: 'ARM64', x86_64: 'x64' }[availability.arch] ?? availability.arch;
+    text = 'Unavailable';
+    detail = `No ${arch} build on Flathub`;
   } else if (scanning) {
     text = 'Checking…';
   }
-  if (progress && (!finishedStates.has(progress.state) || progress.state === 'failed')) {
+  if (progress && (!finishedStates.has(progress.state) || (progress.state === 'failed' && !unavailable(app)))) {
     text = states[progress.state];
     variant = progress.state === 'failed' ? 'red' : 'blue';
     detail = '';
@@ -153,6 +161,15 @@ function buildRow(app) {
   if (records[app.id]?.latest) version.append(el('small', 'next-version', '→ ' + records[app.id].latest));
   const actions = el('td', 'row-actions');
   const controls = el('div');
+  if (config.platform === 'linux' && records[app.id]) {
+    const launch = button('Open', 'row-button', async () => {
+      try { await ui.launch(app.id); }
+      catch (error) { tell(error.message, true); }
+    });
+    launch.disabled = busy || dialogOpen || scanning;
+    launch.setAttribute('aria-label', `Open ${app.name}`);
+    controls.append(launch);
+  }
   for (const operation of ['install', 'update', 'remove']) {
     if (!can(app, operation)) continue;
     const action = button(operations[operation], `row-button ${operation === 'remove' ? 'danger' : ''}`,
@@ -227,6 +244,7 @@ async function refresh(retrySetup = false) {
     }
     catalogSource = current.source;
     records = current.records;
+    availability = current.availability;
     managerReady = current.ready;
     if (current.setupError) tell(current.setupError, true);
     else if (current.warnings.length) tell(current.warnings[0], true);

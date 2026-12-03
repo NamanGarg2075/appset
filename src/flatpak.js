@@ -1,6 +1,7 @@
 const flatpakId = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)(?:\.[A-Za-z_][A-Za-z0-9_-]*)+$/;
 const remoteList = ['remotes', '--user', '--columns=name,options'];
 const flathubRepo = 'https://dl.flathub.org/repo/flathub.flatpakrepo';
+const legacyFlatpaks = { sublime: 'com.sublimetext.three' };
 const queryOptions = { timeout: 35000, outputLimit: 1024 * 1024 };
 
 function isFlatpakId(value) {
@@ -38,12 +39,40 @@ async function prepareFlathub(invoke, onSetup) {
   }
 }
 
-async function scanFlatpak(catalog, invoke, checkUpdates, failureDetails) {
+async function flathubAvailability(catalog, invoke) {
+  const detected = await invoke(['--default-arch'], { timeout: 5000 });
+  const arch = detected.stdout?.trim();
+  if (detected.code !== 0 || !/^[a-z0-9_]+$/.test(arch || '')) return null;
+  const result = await invoke(['remote-ls', '--user', '--app', `--arch=${arch}`, '--columns=ref', 'flathub'],
+    { timeout: 15000, outputLimit: 1024 * 1024 });
+  if (result.code !== 0) return null;
+  const packages = new Map();
+  for (const line of result.stdout.split(/\r?\n/)) {
+    const [id, refArch, branch] = line.trim().replace(/^app\//, '').split('/');
+    const reference = fullRef(line.trim(), id);
+    if (!reference || !isFlatpakId(id) || refArch !== arch) continue;
+    if (branch === 'stable' || !packages.has(id)) packages.set(id, reference);
+  }
+  // An empty or unrecognizable response is insufficient to rule out packages.
+  if (!packages.size) return null;
+  const refs = Object.fromEntries(catalog.filter(app => packages.has(app.linux))
+    .map(app => [app.id, packages.get(app.linux)]));
+  return { arch, refs };
+}
+
+async function verifyFlatpakInstall(invoke, id, requested) {
+  const result = await invoke(['info', '--user', '--show-ref', requested || id], { timeout: 10000 });
+  const ref = fullRef(result.stdout?.trim(), id);
+  return result.code === 0 && ref && (!requested || ref === requested);
+}
+
+async function scanFlatpak(catalog, invoke, { checkUpdates, checkAvailability }, failureDetails) {
   const records = {};
   const warnings = [];
   if (!invoke) return { records, warnings, ready: false };
 
   const byPackage = new Map(catalog.filter(app => app.linux).map(app => [app.linux, app.id]));
+  for (const [app, legacy] of Object.entries(legacyFlatpaks)) byPackage.set(legacy, app);
   const [system, user, remotes] = await Promise.all([
     invoke(['list', '--system', '--app', '--columns=application,version,ref'], queryOptions),
     invoke(['list', '--user', '--app', '--columns=application,version,ref'], queryOptions),
@@ -59,13 +88,18 @@ async function scanFlatpak(catalog, invoke, checkUpdates, failureDetails) {
       const reference = fullRef(ref, id);
       if (!app || !reference) continue;
       const prior = records[app];
-      if (prior?.scope === scope && prior.ref.endsWith('/stable')) continue;
+      if (prior?.scope === scope) {
+        const priorIsLegacy = prior.ref.split('/')[1] === legacyFlatpaks[app];
+        if ((!priorIsLegacy && id === legacyFlatpaks[app]) ||
+          (!priorIsLegacy && prior.ref.endsWith('/stable'))) continue;
+      }
       records[app] = { source: 'flatpak', scope, ref: reference, version: version || '' };
     }
   }
   const options = remotes.code === 0 && flathubOptions(remotes.stdout);
   const ready = Boolean(options && !options.includes('disabled'));
 
+  const availability = ready && checkAvailability ? flathubAvailability(catalog, invoke) : null;
   const installedByRef = new Map(Object.values(records)
     .filter(record => record.scope === 'user').map(record => [record.ref, record]));
   if (checkUpdates && installedByRef.size) {
@@ -78,16 +112,17 @@ async function scanFlatpak(catalog, invoke, checkUpdates, failureDetails) {
       }
     }
   }
-  return { records, warnings, ready };
+  return { records, warnings, ready, availability: await availability };
 }
 
-function flatpakArgs(operation, app, record) {
+function flatpakArgs(operation, app, record, installRef) {
   const common = ['--user', '--noninteractive', '--assumeyes'];
-  if (operation === 'install') return ['install', ...common, '--app', 'flathub', app.linux];
+  if (operation === 'install') return ['install', ...common, '--app', 'flathub', installRef || app.linux];
   const verb = operation === 'remove' ? 'uninstall' : 'update';
-  const ref = record?.scope === 'user' && fullRef(record.ref, app.linux);
+  const ref = record?.scope === 'user' &&
+    [app.linux, legacyFlatpaks[app.id]].filter(Boolean).map(id => fullRef(record.ref, id)).find(Boolean);
   if (!ref) throw new Error('This Flatpak is outside the current user installation.');
   return [verb, ...common, ref];
 }
 
-module.exports = { isFlatpakId, scanFlatpak, flatpakArgs, prepareFlathub };
+module.exports = { isFlatpakId, scanFlatpak, flatpakArgs, prepareFlathub, verifyFlatpakInstall };

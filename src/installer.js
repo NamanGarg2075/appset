@@ -4,7 +4,7 @@ const path = require('node:path');
 const { homedir } = require('node:os');
 const { catalog } = require('./catalog-service');
 const { validateIds } = require('./profiles');
-const { scanFlatpak, flatpakArgs } = require('./flatpak');
+const { scanFlatpak, flatpakArgs, verifyFlatpakInstall } = require('./flatpak');
 
 const platform = { darwin: 'mac', win32: 'windows', linux: 'linux' }[process.platform];
 const managerNames = { mac: 'Homebrew', windows: 'WinGet', linux: 'Flatpak' };
@@ -160,8 +160,8 @@ function succeeded(result) {
   return result.code === 0 || (result.code >>> 0) === noWindowsMatch;
 }
 
-async function scanLibrary(target, invoke, { locate = locateMacApplication, checkUpdates = true } = {}) {
-  if (target === 'linux') return scanFlatpak(catalog, invoke, checkUpdates, failureDetails);
+async function scanLibrary(target, invoke, { locate = locateMacApplication, checkUpdates = true, checkAvailability = false } = {}) {
+  if (target === 'linux') return scanFlatpak(catalog, invoke, { checkUpdates, checkAvailability }, failureDetails);
   const records = {};
   const warnings = [];
   if (target === 'mac') {
@@ -267,11 +267,11 @@ function explainFailure(result) {
   return detail;
 }
 
-async function runBatch(operation, ids, target, { invoke, scan, emit, trash, locate = locateMacApplication }) {
+async function runBatch(operation, ids, target, { invoke, scan, emit, trash, updateLauncher, locate = locateMacApplication }) {
   const selection = validateIds(ids);
   if (selection.unknown.length || !selection.ids.length) throw new Error('Choose apps from the catalog.');
   const catalogById = new Map(catalog.map(app => [app.id, app]));
-  const { records, warnings } = scan;
+  const { records, warnings, availability } = scan;
   if (operation === 'remove' && warnings.length) throw new Error('Refresh the library before removing apps. ' + warnings[0]);
 
   const tasks = selection.ids.map(id => ({ id, app: catalogById.get(id), record: records[id] }));
@@ -300,6 +300,11 @@ async function runBatch(operation, ids, target, { invoke, scan, emit, trash, loc
       send('skipped', 'This Flatpak is installed system-wide.'); continue;
     }
     if (operation === 'install' && record) { send('present'); continue; }
+    const installRef = operation === 'install' && availability?.refs[id];
+    if (target === 'linux' && operation === 'install' && availability && !installRef) {
+      send('skipped', 'Flathub has no build for this architecture.');
+      continue;
+    }
     if (operation === 'update' && !record?.latest) { send('skipped', 'No package manager update available.'); continue; }
     if (operation === 'remove' && !record) { send('skipped', 'The app is no longer installed.'); continue; }
     const download = downloads.get(id);
@@ -310,7 +315,8 @@ async function runBatch(operation, ids, target, { invoke, scan, emit, trash, loc
         if (result.code !== 0) { send('failed', explainFailure(result)); continue; }
       }
       const onOutput = chunk => {
-        const output = cleanOutput(chunk).slice(-1500);
+        const text = target === 'linux' ? chunk.replace(/(?:lseek error in child setup)+/g, '') : chunk;
+        const output = cleanOutput(text).slice(-1500);
         if (output) emit({ id, output });
       };
       if (operation === 'remove' && target === 'mac' && record.bundle && record.source !== 'brew') {
@@ -327,7 +333,7 @@ async function runBatch(operation, ids, target, { invoke, scan, emit, trash, loc
       if (!invoke) { send('failed', 'The package manager is unavailable.'); continue; }
       let args;
       if (target === 'linux') {
-        args = flatpakArgs(operation, app, record);
+        args = flatpakArgs(operation, app, record, installRef);
       } else if (target === 'mac') {
         args = {
           install: ['install', '--cask', app.mac],
@@ -341,8 +347,21 @@ async function runBatch(operation, ids, target, { invoke, scan, emit, trash, loc
       }
       send({ install: 'installing', update: 'updating', remove: 'removing' }[operation]);
       const result = await invoke(args, { onOutput });
-      if (result.code === 0) send({ install: 'installed', update: 'updated', remove: 'removed' }[operation]);
-      else if (target === 'windows' && operation !== 'remove' && (result.code >>> 0) === noWindowsUpgrade) {
+      if (result.code === 0) {
+        if (target === 'linux') {
+          if (operation === 'install' && !await verifyFlatpakInstall(invoke, app.linux, installRef)) {
+            send('failed', 'Flatpak finished, but AppSet could not confirm the app is installed.');
+            continue;
+          }
+          if (result.stderr?.includes('lseek error in child setup')) {
+            emit({ id, output: 'Flatpak reported a seek warning and completed the operation.' });
+          }
+          const packageId = record?.ref?.split('/')[1] || app.linux;
+          try { await updateLauncher?.(packageId, operation !== 'remove'); }
+          catch { emit({ id, output: 'The desktop launcher could not be updated. Use Open in AppSet.' }); }
+        }
+        send({ install: 'installed', update: 'updated', remove: 'removed' }[operation]);
+      } else if (target === 'windows' && operation !== 'remove' && (result.code >>> 0) === noWindowsUpgrade) {
         send(operation === 'install' ? 'present' : 'skipped');
       } else send('failed', explainFailure(result));
     } catch (error) {

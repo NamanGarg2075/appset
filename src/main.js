@@ -6,6 +6,7 @@ const { catalog, createCatalogSync } = require('./catalog-service');
 const { maxFileSize, readProfile, writeProfile, validateIds } = require('./profiles');
 const { platform, managerNames, runCommand, findManager, scanLibrary, runBatch } = require('./installer');
 const { createPrerequisiteSetup } = require('./prerequisites');
+const { updateFlatpakLauncher, openFlatpak } = require('./flatpak-launchers');
 
 const page = path.join(__dirname, 'index.html');
 const pageUrl = pathToFileURL(page).href;
@@ -63,8 +64,29 @@ handle('appset:library', async retrySetup => {
     running ? 'offline' : syncCatalog(), prepareManager(retrySetup === true)
   ]);
   const invoke = manager && ((args, options) => runCommand(manager, args, options));
-  const { records, warnings, ready = Boolean(manager) } = await scanLibrary(platform, invoke);
-  return { records, warnings, catalog, source, ready, setupError: ready ? undefined : setupError };
+  const { records, warnings, availability, ready = Boolean(manager) } =
+    await scanLibrary(platform, invoke, { checkAvailability: platform === 'linux' });
+  if (platform === 'linux' && !running) {
+    const launchers = await Promise.allSettled(Object.values(records)
+      .filter(record => record.scope === 'user')
+      .map(record => updateFlatpakLauncher(record.ref.split('/')[1], true)));
+    if (launchers.some(result => result.status === 'rejected')) {
+      warnings.push('Some desktop launchers could not be updated. You can open installed apps from AppSet.');
+    }
+  }
+  return { records, warnings, availability, catalog, source, ready, setupError: ready ? undefined : setupError };
+});
+handle('appset:launch', async id => {
+  if (platform !== 'linux' || running) throw new Error('Opening apps is unavailable right now.');
+  const selection = validateIds([id]);
+  if (!selection.ids.length) throw new Error('Choose an app from the catalog.');
+  const manager = await findManager();
+  if (!manager) throw new Error('Flatpak is unavailable.');
+  const { records } = await scanLibrary(platform, (args, options) => runCommand(manager, args, options),
+    { checkUpdates: false });
+  const record = records[id];
+  if (!record) throw new Error('AppSet could not find an installed copy. Refresh the library.');
+  await openFlatpak(manager, record);
 });
 handle('appset:copy', text => {
   if (typeof text !== 'string' || text.length > 500000) throw new Error('The activity log is too large.');
@@ -133,7 +155,9 @@ handle('appset:batch', async (operation, ids) => {
     const manager = await findManager();
     if (!manager && operation !== 'remove') return { missing: true };
     const invoke = manager && ((args, options) => runCommand(manager, args, options));
-    const scan = await scanLibrary(platform, invoke, { checkUpdates: operation === 'update' });
+    const scan = await scanLibrary(platform, invoke, {
+      checkUpdates: operation === 'update', checkAvailability: operation === 'install'
+    });
     if (platform === 'linux' && operation === 'install' && !scan.ready) return { missing: true };
     if (operation === 'remove') {
       if (scan.warnings.length) throw new Error(scan.warnings[0]);
@@ -154,6 +178,7 @@ handle('appset:batch', async (operation, ids) => {
     await runBatch(operation, selection.ids, platform, {
       invoke, scan,
       trash: bundle => shell.trashItem(bundle),
+      updateLauncher: updateFlatpakLauncher,
       emit: update => {
         if (update.state) results.set(update.id, update.state);
         window?.webContents.send('appset:progress', update);

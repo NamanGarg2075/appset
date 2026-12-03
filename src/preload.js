@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('appset', {
   config: () => ipcRenderer.invoke('appset:config'),
   copy: text => ipcRenderer.invoke('appset:copy', text),
   library: retrySetup => ipcRenderer.invoke('appset:library', retrySetup),
+  launch: id => ipcRenderer.invoke('appset:launch', id),
   open: () => ipcRenderer.invoke('appset:open'),
   save: ids => ipcRenderer.invoke('appset:save', ids),
   batch: (operation, ids) => ipcRenderer.invoke('appset:batch', operation, ids),
