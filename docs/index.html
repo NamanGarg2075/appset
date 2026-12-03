@@ -1,6 +1,186 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Pick your apps once and bring your setup to Mac, Windows, Ubuntu or Fedora."><title>AppSet — Your personal app setup</title><link rel="icon" href="assets/icon.png"><link rel="stylesheet" href="style.css"></head><body>
-<header><nav><a class="brand" href="#top"><img src="assets/icon.png" alt="">AppSet</a><a href="#library">Library</a><a href="#activity">Activity</a><a class="navpill" href="#download">Get AppSet ↓</a></nav></header>
-<main id="top"><section class="hero"><div class="orbit"></div><div class="intro"><h1>Your next computer.<br><em>Already yours.</em></h1><p>Bring your browsers, editors and everyday tools to a fresh desktop with one saved setup.</p><a class="button" href="#download">Download AppSet ↓</a></div><figure><img src="assets/appset.png" alt="AppSet desktop library showing app selections, installed versions and batch actions"></figure></section>
-<section class="section" id="library"><small>THE LIBRARY</small><h2>A setup worth keeping.</h2><div class="tiles"><article class="file"><div aria-hidden="true" class="sheet"><img src="assets/icon.png" alt=""><b>Studio.appset</b></div><h3>Pick once. Take it with you.</h3><p>Save your selection as a setup file. Open it on another computer and install the apps available for that platform.</p></article><article class="catalog"><h3>Your everyday essentials.</h3><p>Browse the catalog by category. Refresh for new entries, or use the bundled list offline.</p><ul><li><b>Firefox</b>Browser</li><li><b>Visual Studio Code</b>Development</li><li><b>VLC</b>Media</li></ul></article></div></section>
-<section class="night" id="activity"><div class="section split"><div><small>INSTALL ACTIVITY</small><h2>Watch your setup<br>come together.</h2><p>Follow each download, see what’s already installed and retry individual failures. Later, update or remove selected apps in a batch.</p></div><div class="monitor"><b>Install Activity</b><div class="track"></div><dl><dt>Firefox</dt><dd>Installed</dd><dt>VLC</dt><dd>Already installed</dd><dt>Visual Studio Code</dt><dd>Downloading…</dd></dl></div></div></section>
-<section class="section" id="download"><small>INSTALLATION</small><h2>Get AppSet for your desktop.</h2><p>Select your release and processor below. AppSet uses Homebrew on Mac, WinGet on Windows and Flatpak on Linux.</p><div class="systems"><article class="os"><span class="symbol" aria-hidden="true">⌘</span><h3>macOS</h3><p>Open the disk image. Drag AppSet into Applications and launch it.</p><label>Release and processor<select aria-label="macOS release and processor"><option value="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-arm64.dmg">1.0.0 · Apple silicon</option><option value="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-x64.dmg">1.0.0 · Intel</option></select></label><a class="button" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-arm64.dmg">Download DMG ↓</a><details><summary>Which processor?</summary><p>Apple menu → About This Mac shows your chip.</p></details></article><article class="os"><span class="symbol" aria-hidden="true">⊞</span><h3>Windows</h3><p>Run Setup, follow the installer, then open AppSet from Start.</p><label>Release and processor<select aria-label="Windows release and processor"><option value="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-win-x64-Setup.exe">1.0.0 · Intel / AMD x64</option><option value="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-win-arm64-Setup.exe">1.0.0 · ARM64</option></select></label><a class="button" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-win-x64-Setup.exe">Download EXE ↓</a><details><summary>Which processor?</summary><p>Settings → System → About shows your system type.</p></details></article><article class="os"><span class="symbol" aria-hidden="true">◉</span><h3>Ubuntu</h3><p>Open the Debian package with your software installer and choose Install.</p><label>Release and processor<select aria-label="Ubuntu release and processor"><option value="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-amd64.deb">1.0.0 · Intel / AMD x64</option><option value="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-arm64.deb">1.0.0 · ARM64</option></select></label><a class="button" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-amd64.deb">Download DEB ↓</a><details><summary>Which processor?</summary><p>Run uname -m. x86_64 means Intel / AMD. aarch64 means ARM64.</p></details></article><article class="os"><span class="symbol" aria-hidden="true">ƒ</span><h3>Fedora</h3><p>Open the RPM in Software, choose Install, then launch AppSet from Applications.</p><label>Release and processor<select aria-label="Fedora release and processor"><option value="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-x86_64.rpm">1.0.0 · Intel / AMD x64</option><option value="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-aarch64.rpm">1.0.0 · ARM64</option></select></label><a class="button" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-x86_64.rpm">Download RPM ↓</a><details><summary>Which processor?</summary><p>Run uname -m. x86_64 means Intel / AMD. aarch64 means ARM64.</p></details></article></div><a href="https://github.com/NamanGarg2075/appset/releases/tag/v1.0.0">All installers, checksums and release notes ↗</a></section></main><footer><strong>AppSet</strong><span>Open source · MIT license</span><a href="https://github.com/NamanGarg2075/appset">GitHub ↗</a></footer><script src="installer.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/icon.png">
+<meta name="description" content="Build a portable app setup for macOS, Windows, Ubuntu and Fedora.">
+<title>AppSet — Your apps. One setup.</title>
+<link rel="stylesheet" href="style.css">
+<header>
+<strong>
+<img src="assets/icon.png" alt="">AppSet</strong>
+<a href="#catalog">Features</a>
+<a href="#install">Installation</a>
+<a class="pill" href="#install">Download ↓</a>
+</header>
+<main>
+<section class="hero" id="product">
+<div class="copy">
+<h1>Your apps.<br>
+<span>One setup.</span>
+</h1>
+<p>Pick the tools you love. Save your list.<br>Bring it to your next computer in one click.</p>
+<a class="pill" href="#install">Get AppSet <b>↓</b>
+</a>
+</div>
+<div class="device">
+<img src="assets/appset.png" alt="AppSet desktop library with selected apps and installed versions">
+</div>
+</section>
+<section id="catalog" class="story ">
+<div>
+<small>APP CATALOG</small>
+<h2>Build your list.</h2>
+<p>Pick the browsers, editors and everyday tools you want on your next computer. Refresh for new catalog entries or browse the bundled list offline.</p>
+</div>
+<div class="demo library">
+<strong>Selected apps</strong>
+<ul>
+<li>
+<i>✓</i>Firefox<span>Browser</span>
+</li>
+<li>
+<i>✓</i>Visual Studio Code<span>Development</span>
+</li>
+<li>
+<i>✓</i>VLC<span>Media</span>
+</li>
+</ul>
+</div>
+</section>
+<section id="setups" class="story saved">
+<div>
+<small>SAVED SETUPS</small>
+<h2>Take your picks<br>with you.</h2>
+<p>Save your list as an AppSet file. Open it on another computer and install the apps available for that platform.</p>
+</div>
+<div class="filedemo">
+<div class="file">
+<img src="assets/icon.png" alt="">
+<strong>Studio.appset</strong>
+<span>Saved setup</span>
+</div>
+</div>
+</section>
+<section id="progress" class="story activity">
+<div>
+<small>INSTALL PROGRESS</small>
+<h2>Follow every<br>download.</h2>
+<p>Track each step and the download size as your package manager reports it. Review the results and retry just the apps that need attention.</p>
+</div>
+<div class="demo">
+<strong>Install Activity</strong>
+<div class="meter">
+</div>
+<ul>
+<li>Firefox<span>Installed</span>
+</li>
+<li>VLC<span>Already installed</span>
+</li>
+<li>Visual Studio Code<span>Downloading…</span>
+</li>
+</ul>
+</div>
+</section>
+<section id="install">
+<div class="installhead">
+<h2>Install AppSet.</h2>
+<p>Choose your system, release and processor.</p>
+</div>
+<div class="cards">
+<article>
+<div class="oshead">
+<i aria-hidden="true">⌘</i>
+<h3>macOS</h3>
+<small>.dmg</small>
+</div>
+<p>Open the disk image and drag AppSet into Applications.</p>
+<div class="fields">
+<label>Release<select>
+<option>1.0.0</option>
+</select>
+</label>
+<label>Processor<select>
+<option value="mac-arm64.dmg">Apple silicon</option>
+<option value="mac-x64.dmg">Intel</option>
+</select>
+</label>
+</div>
+<a class="get" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-mac-arm64.dmg">Download for macOS <b>↓</b>
+</a>
+</article>
+<article>
+<div class="oshead">
+<i aria-hidden="true">⊞</i>
+<h3>Windows</h3>
+<small>.exe</small>
+</div>
+<p>Run the setup file, then launch AppSet from Start.</p>
+<div class="fields">
+<label>Release<select>
+<option>1.0.0</option>
+</select>
+</label>
+<label>Processor<select>
+<option value="win-x64-Setup.exe">Intel / AMD x64</option>
+<option value="win-arm64-Setup.exe">ARM64</option>
+</select>
+</label>
+</div>
+<a class="get" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-win-x64-Setup.exe">Download for Windows <b>↓</b>
+</a>
+</article>
+<article>
+<div class="oshead">
+<i aria-hidden="true">◉</i>
+<h3>Ubuntu</h3>
+<small>.deb</small>
+</div>
+<p>Open the Debian package with your software installer.</p>
+<div class="fields">
+<label>Release<select>
+<option>1.0.0</option>
+</select>
+</label>
+<label>Processor<select>
+<option value="linux-amd64.deb">Intel / AMD x64</option>
+<option value="linux-arm64.deb">ARM64</option>
+</select>
+</label>
+</div>
+<a class="get" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-amd64.deb">Download for Ubuntu <b>↓</b>
+</a>
+</article>
+<article>
+<div class="oshead">
+<i aria-hidden="true">ƒ</i>
+<h3>Fedora</h3>
+<small>.rpm</small>
+</div>
+<p>Open the RPM in Software and select Install.</p>
+<div class="fields">
+<label>Release<select>
+<option>1.0.0</option>
+</select>
+</label>
+<label>Processor<select>
+<option value="linux-x86_64.rpm">Intel / AMD x64</option>
+<option value="linux-aarch64.rpm">ARM64</option>
+</select>
+</label>
+</div>
+<a class="get" href="https://github.com/NamanGarg2075/appset/releases/download/v1.0.0/AppSet-1.0.0-linux-x86_64.rpm">Download for Fedora <b>↓</b>
+</a>
+</article>
+</div>
+</section>
+</main>
+<footer>
+<strong>AppSet</strong>
+<span>Open source · MIT</span>
+<a href="https://github.com/NamanGarg2075/appset">GitHub ↗</a>
+<a href="https://github.com/NamanGarg2075/appset/releases/tag/v1.0.0">Release notes ↗</a>
+</footer>
+<script src="installer.js">
+</script>
+</html>
