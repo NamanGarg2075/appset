@@ -346,6 +346,17 @@
       "windows": "Zoom.Zoom",
       "mac": "zoom",
       "linux": "us.zoom.Zoom"
+    },
+    {
+      "id": "Klakk",
+      "name": "Klakk",
+      "description": "A window application",
+      "mark": "Kl",
+      "color": "blue",
+      "category": "Utilities",
+      "summary": "A lightweight window application for managing and organizing tasks efficiently",
+      "windows": "Klakk.Klakk",
+      "mac": "klakk"
     }
   ]
 }
