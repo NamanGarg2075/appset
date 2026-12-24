@@ -14,23 +14,25 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - shell: pwsh
+      - name: Prepare WinGet
+        shell: powershell
         run: |
-          $ErrorActionPreference = 'Stop'
-          $path = 'manifests/n/NamanGarg/AppSet/1.0.0'
           if (!(Get-Command winget -ErrorAction SilentlyContinue)) {
-            Install-Module Microsoft.WinGet.Client -Force -Repository PSGallery -Scope CurrentUser
-            Repair-WinGetPackageManager -Latest -Force
-            $env:Path += ";$env:LOCALAPPDATA\Microsoft\WindowsApps"
+            & .\src\setup-winget.ps1
           }
+      - name: Validate manifest
+        run: |
           winget --version
-          winget validate --manifest $path
-          if ($LASTEXITCODE) { throw 'Validation failed' }
-          winget settings --enable LocalManifestFiles
-          winget install --manifest $path --silent --accept-source-agreements --disable-interactivity
-          if ($LASTEXITCODE) { throw 'Installation failed' }
+          winget validate --manifest manifests/n/NamanGarg/AppSet/1.0.0
+      - name: Enable local testing
+        run: winget settings --enable LocalManifestFiles
+      - name: Test installation
+        timeout-minutes: 4
+        run: winget install --manifest manifests/n/NamanGarg/AppSet/1.0.0 --source winget --silent --accept-source-agreements --disable-interactivity
+      - name: Verify registry
+        run: |
           $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like 'AppSet*'
           $entry | Format-List DisplayName,DisplayVersion,Publisher,PSChildName
           if ($entry.DisplayVersion -ne '1.0.0') { throw 'Unexpected installed version' }
-          winget uninstall --manifest $path --silent --disable-interactivity
-          if ($LASTEXITCODE) { throw 'Uninstall failed' }
+      - name: Test removal
+        run: winget uninstall --manifest manifests/n/NamanGarg/AppSet/1.0.0 --silent --disable-interactivity
