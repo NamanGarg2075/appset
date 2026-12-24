@@ -28,7 +28,15 @@ jobs:
         run: winget settings --enable LocalManifestFiles
       - name: Test installation
         timeout-minutes: 4
-        run: winget install --manifest manifests/n/NamanGarg/AppSet/1.0.0 --silent --accept-source-agreements --disable-interactivity
+        run: |
+          $install = Start-Process winget.exe -ArgumentList 'install --manifest manifests/n/NamanGarg/AppSet/1.0.0 --silent --accept-source-agreements --disable-interactivity --verbose-logs' -NoNewWindow -PassThru
+          if (!$install.WaitForExit(100000)) {
+            Get-CimInstance Win32_Process | Where-Object Name -Match 'appset|winget|setup' | Format-List Name,CommandLine
+            Get-Process | Where-Object MainWindowTitle | Format-Table Name,MainWindowTitle
+            Get-ChildItem "$env:LOCALAPPDATA\Packages\Microsoft.DesktopAppInstaller_*\LocalState\DiagOutputDir\*.log" | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | Get-Content -Tail 12
+            throw 'Installer did not return'
+          }
+          exit $install.ExitCode
       - name: Verify registry
         run: |
           $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like 'AppSet*'
