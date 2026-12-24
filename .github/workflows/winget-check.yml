@@ -1,0 +1,31 @@
+name: Validate AppSet WinGet submission
+on:
+  push:
+    branches: [winget-1.0.0]
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $path = 'manifests/n/NamanGarg/AppSet/1.0.0'
+          winget --version
+          winget validate --manifest $path
+          if ($LASTEXITCODE) { throw 'Validation failed' }
+          winget settings --enable LocalManifestFiles
+          winget install --manifest $path --silent --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE) { throw 'Installation failed' }
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like 'AppSet*'
+          $entry | Format-List DisplayName,DisplayVersion,Publisher,PSChildName
+          if ($entry.DisplayVersion -ne '1.0.0') { throw 'Unexpected installed version' }
+          winget uninstall --manifest $path --silent --disable-interactivity
+          if ($LASTEXITCODE) { throw 'Uninstall failed' }
