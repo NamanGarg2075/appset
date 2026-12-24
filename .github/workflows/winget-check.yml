@@ -28,7 +28,7 @@ jobs:
         run: winget settings --enable LocalManifestFiles
       - name: Test installation
         timeout-minutes: 4
-        run: winget install --manifest manifests/n/NamanGarg/AppSet/1.0.0 --source winget --silent --accept-source-agreements --disable-interactivity
+        run: winget install --manifest manifests/n/NamanGarg/AppSet/1.0.0 --silent --accept-source-agreements --disable-interactivity
       - name: Verify registry
         run: |
           $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like 'AppSet*'
