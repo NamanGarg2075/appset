@@ -18,6 +18,11 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $path = 'manifests/n/NamanGarg/AppSet/1.0.0'
+          if (!(Get-Command winget -ErrorAction SilentlyContinue)) {
+            Install-Module Microsoft.WinGet.Client -Force -Repository PSGallery -Scope CurrentUser
+            Repair-WinGetPackageManager -Latest -Force
+            $env:Path += ";$env:LOCALAPPDATA\Microsoft\WindowsApps"
+          }
           winget --version
           winget validate --manifest $path
           if ($LASTEXITCODE) { throw 'Validation failed' }
