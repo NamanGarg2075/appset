@@ -5,6 +5,7 @@ const bundled = require('./catalog.json');
 const catalog = [...bundled];
 const url = 'https://raw.githubusercontent.com/NamanGarg2075/appset/main/catalog/v1.json';
 const maxBytes = 256 * 1024;
+const sizeError = `Catalog exceeds the ${maxBytes / 1024} KiB size limit.`;
 const colors = new Set(['orange', 'blue', 'red', 'purple', 'ink', 'green']);
 const idPattern = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const caskPattern = /^[a-z0-9][a-z0-9+@_-]{0,95}$/;
@@ -12,21 +13,38 @@ const wingetPattern = /^[a-zA-Z0-9][a-zA-Z0-9_-]*(?:\.[a-zA-Z0-9][a-zA-Z0-9_-]*)
 const validText = (value, max) => typeof value === 'string' && value.trim() && value.length <= max && !/[\u0000-\u001f\u007f]/.test(value);
 
 function parseCatalog(text) {
-  if (Buffer.byteLength(text, 'utf8') > maxBytes) throw new Error('Catalog exceeds the size limit.');
+  if (Buffer.byteLength(text, 'utf8') > maxBytes) throw new Error(sizeError);
   const { version, apps } = JSON.parse(text) ?? {};
   if (version !== 1 || !Array.isArray(apps) || apps.length > 250) throw new Error('Unsupported catalog format.');
-  const ids = new Set();
-  return apps.map(entry => {
+  const ids = new Map();
+  return apps.map((entry, index) => {
     const { id, name, mark, color, category, summary, mac, windows, linux } = entry ?? {};
-    if (typeof id !== 'string' || !idPattern.test(id) || ids.has(id) || !validText(name, 100) ||
-        !validText(mark, 4) || !colors.has(color) || !validText(category, 40) || !validText(summary, 150) ||
-        (!mac && !windows && !linux) ||
-        (linux !== undefined && !isFlatpakId(linux)) ||
-        (mac !== undefined && (typeof mac !== 'string' || !caskPattern.test(mac))) ||
-        (windows !== undefined && (typeof windows !== 'string' || windows.length > 160 || !wingetPattern.test(windows)))) {
-      throw new Error('Invalid catalog entry.');
+    function invalid(field, reason) {
+      throw new Error(`Invalid catalog entry at apps[${index}]${field ? '.' + field : ''}: ${reason}.`);
     }
-    ids.add(id);
+    function checkText(field, max) {
+      if (!validText(entry[field], max)) {
+        invalid(field, `use nonblank text of at most ${max} characters with no control characters`);
+      }
+    }
+    if (typeof id !== 'string' || !idPattern.test(id)) {
+      invalid('id', 'use 1–64 lowercase letters, digits or hyphens, starting with a letter or digit');
+    }
+    if (ids.has(id)) invalid('id', `duplicates apps[${ids.get(id)}].id`);
+    checkText('name', 100);
+    checkText('mark', 4);
+    if (!colors.has(color)) invalid('color', `choose from ${[...colors].join(', ')}`);
+    checkText('category', 40);
+    checkText('summary', 150);
+    if (linux !== undefined && !isFlatpakId(linux)) invalid('linux', 'expected a Flatpak application ID');
+    if (mac !== undefined && (typeof mac !== 'string' || !caskPattern.test(mac))) {
+      invalid('mac', 'expected a Homebrew cask token without a tap path');
+    }
+    if (windows !== undefined && (typeof windows !== 'string' || windows.length > 160 || !wingetPattern.test(windows))) {
+      invalid('windows', 'expected a WinGet package ID such as Publisher.App');
+    }
+    if (!mac && !windows && !linux) invalid('', 'provide a package ID for mac, windows or linux');
+    ids.set(id, index);
     return { id, name, mark, color, category, summary, mac, windows, linux };
   });
 }
@@ -54,7 +72,7 @@ async function downloadCatalog(request) {
       const { value, done } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > maxBytes) throw new Error('Catalog exceeds the size limit.');
+      if (bytes > maxBytes) throw new Error(sizeError);
       chunks.push(value);
     }
   } finally {

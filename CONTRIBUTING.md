@@ -2,7 +2,9 @@
 
 ## Add an app
 
-Edit [catalog/v1.json](catalog/v1.json) and open a pull request. Add an entry with a unique lowercase `id`, a display `name`, a short `mark`, a supported `color`, a `category`, and a short `summary`. Supply at least one verified package ID in `mac` (a Homebrew Cask token) or `windows` (a WinGet community package ID). Check the package manager’s search or show command before submitting. Keep existing IDs stable so saved profiles remain portable.
+Edit [catalog/v1.json](catalog/v1.json) and open a pull request. Add an entry with a unique lowercase `id`, a display `name`, a short `mark`, a supported `color`, a `category`, and a short `summary`. Supply at least one verified package ID in `mac` (a Homebrew Cask token), `windows` (a WinGet community package ID) or `linux` (a Flathub application ID). Check the package manager’s search or show command before submitting. Keep existing IDs stable so saved profiles remain portable.
+
+Run `node --test test/catalog.test.js` from the project root with Node.js 24 or later to check the catalog without installing Electron. The test reads the file as published, including whitespace, against the 256 KiB limit. An error at `apps[3].mac` points to the fourth entry’s Homebrew token. This check validates the format only. Verify package availability separately.
 
 AppSet 1.0 uses the bundled definitions for starter apps and reads additional entries from the catalog on the default branch. Remote entries can reference package IDs. macOS recognizes remote additions as installed through Homebrew receipts. Entries merged to the default branch appear after launch or refresh once GitHub’s cache updates.
 
