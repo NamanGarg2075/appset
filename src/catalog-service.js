@@ -66,18 +66,24 @@ async function downloadCatalog(request) {
 function createCatalogSync(directory, request = fetch) {
   const file = path.join(directory, 'catalog-v1.json');
   let pending;
+  let hasDownloaded = false;
   return function syncCatalog() {
     pending ??= (async () => {
-      try { applyCatalog(parseCatalog(await readFile(file, 'utf8'))); } catch {}
+      // After a successful download, the on-disk copy may be older than memory.
+      if (!hasDownloaded) {
+        try { applyCatalog(parseCatalog(await readFile(file, 'utf8'))); } catch {}
+      }
       try {
         const text = await downloadCatalog(request);
         applyCatalog(parseCatalog(text));
+        hasDownloaded = true;
         const temporary = file + '.tmp';
         try {
           await writeFile(temporary, text);
           await rename(temporary, file);
-        } finally {
-          await rm(temporary, { force: true });
+        } catch {
+          // Caching is best effort. The validated feed is already in use.
+          await rm(temporary, { force: true }).catch(() => {});
         }
         return 'github';
       } catch {
