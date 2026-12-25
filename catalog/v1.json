@@ -346,6 +346,15 @@
       "windows": "Zoom.Zoom",
       "mac": "zoom",
       "linux": "us.zoom.Zoom"
+    },
+    {
+      "id": "klakk",
+      "name": "Klakk",
+      "mark": "Kl",
+      "color": "blue",
+      "category": "Utilities",
+      "summary": "Mechanical keyboard sounds while you type. Three-day trial, then a one-time purchase.",
+      "windows": "Klakk.Klakk"
     }
   ]
 }
